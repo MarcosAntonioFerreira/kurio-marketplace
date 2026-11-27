@@ -1,0 +1,39 @@
+﻿# Arquitetura proposta
+
+## Organização e escolhas
+
+SPA React + TypeScript com Vite como ferramenta de build proposta. TanStack Router controla rotas e busca tipada, TanStack Query controla o estado remoto e Axios transporta REST. Tailwind e shadcn/ui implementam os padrões do Figma. Zod, React Hook Form e Decimal.js são opções propostas para validação, formulários e aritmética ETH. Versões e compatibilidade serão conferidas na etapa autorizada.
+
+| Local proposto | Responsabilidade |
+| --- | --- |
+| src/app e src/routes | Bootstrap, providers, navegação, guards, retorno ao fluxo anterior e páginas 404 |
+| src/features | Domínios catálogo, conta/sessão, carrinho, checkout/pedidos. Perfil, favoritos e carteiras junto aos domínios que os possuem |
+| src/contracts e src/lib | DTOs, esquemas e erros compartilhados com MSW, cliente Axios e infraestrutura de conexão |
+| src/components/ui | Primitivos shadcn/ui adaptados ao Figma, tokens e padrões de acessibilidade |
+| src/mocks | Worker, handlers REST/Socket.IO, estado persistente, fixtures e controle/reset de cenários |
+| tests/e2e | Cenários isolados, fluxos, snapshots e evidências Playwright |
+
+## REST, sessão e cache
+
+- Os contratos serão documentados com métodos, payloads, respostas e erros. Recursos mínimos são sessão/conta, NFTs, favoritos, carrinho, cotação, pedidos, perfil e carteiras. Padronizar validação, sessão inválida, permissão, ausência, conflito e falha transitória.
+- Busca, filtros combináveis, ordenação e paginação pertencem à URL. Chaves Query incluem parâmetros normalizados e, para recursos privados, identidade da sessão/usuário. Propagar AbortSignal ao Axios e ignorar atualizações obsoletas. Expor loading, vazio, erro, sucesso e atualização em segundo plano.
+- Recuperar a sessão pela API simulada antes de decidir sobre rotas privadas. Em expiração, preservar destino e contexto do checkout associados ao usuário. Ao sair ou trocar de conta, cancelar operações de leitura, limpar cache privado e descartar callbacks e subscriptions da sessão anterior. O simulador valida titularidade de cada recurso privado e usa credenciais fictícias sem persistir senhas em claro.
+- Favoritos usam atualização otimista com snapshot, rollback e invalidação. Leituras podem repetir falhas transitórias de modo limitado. Mutations comuns exigem recuperação explícita. Tentativas de pedido reutilizam a chave original quando o resultado é desconhecido.
+
+## Carrinho, cotação e pedido
+
+- Persistir carrinho por visitante ou usuário no simulador, com chave por NFT e edição. A migração após login deve acontecer uma vez, reconciliar disponibilidade e sinalizar conflitos. ETH trafega em strings decimais, quantidades são inteiras e o servidor simulado determina subtotal, desconto, taxa de rede e total.
+- A revisão guarda a cotação aceita. Alterações detectadas por REST ou eventos invalidam a confirmação até nova revisão. A criação revalida cotação e disponibilidade e deduplica por usuário e chave de idempotência. Mesma chave e payload recuperam o mesmo pedido, payload diferente gera conflito.
+- Persistir referência da tentativa antes do envio para recuperar timeout, refresh e reconexão. O simulador mantém pedido pendente, confirmado ou recusado. Estados terminais não regridem. A confirmação renderiza o recibo imutável retornado pelo simulador. A confirmação e o abatimento das quantidades compradas são aplicados uma vez no estado simulado. Falhas preservam o carrinho.
+
+## Tempo real e mocks
+
+- Propor socket.io-client com transporte WebSocket explícito e integração MSW via @mswjs/socket.io-binding. Confirmar a API instalada, handshake e limitações de transporte, namespace, payload e acknowledgements. Os handlers HTTP e de eventos usam o mesmo estado persistido, que é atualizado antes da emissão.
+- Eventos nft.updated e order.updated carregam ID estável, recurso e versão. Validar escopo da sessão, deduplicar e descartar versões antigas. Atualizar ou invalidar consultas afetadas, reconciliar leituras ativas via REST após reconexão e limpar listeners ao encerrar a sessão. A reconciliação respeita a versão mais recente.
+- MSW inicia antes das operações de dados e é ativado por configuração no desenvolvimento, testes e build público. Fixtures incluem pelo menos dois usuários, catálogo suficiente e cenários reproduzíveis de sucesso/vazio, latência variável e fora de ordem, timeout, indisponibilidade, HTTP 4xx/5xx, sessão expirada, acesso não autorizado, conflito de cadastro, erros de formulário, cupom inválido/expirado, mudança de preço/estoque e confirmação/recusa de pagamento, inclusive timeout após criação. Reset restaura dados, sessão, relógio/cenário, pedidos, idempotência e disparos pendentes. A UI usa os mesmos contratos com o worker ativo.
+
+## Interface, testes e hospedagem
+
+- Implementar os frames disponíveis e adaptar estados adicionais no mesmo padrão. Validar 390, 768 e 1440 px. Reservar dimensões de imagens e skeletons, respeitar movimento reduzido, anunciar falhas/alterações e manter foco visível. Registrar substituições de assets, decisões de UX e desvios do Figma.
+- Playwright controla preparo de cenário, relógio, latência e eventos via camada de mocks, com isolamento por teste. Lighthouse mede o build otimizado com fontes, imagens e funcionalidades entregues.
+- Propor Vercel com fallback de rotas para index.html, preservando arquivo do worker e demais ativos. Publicar o build de demonstração com mocks ativos e verificar recarga, links diretos e Socket.IO na URL pública. Netlify e Cloudflare Pages também são aceitos pelo enunciado.
