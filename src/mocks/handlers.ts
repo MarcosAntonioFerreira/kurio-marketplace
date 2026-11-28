@@ -1,12 +1,23 @@
+import { collectorHandlers } from './account/collector-handlers';
 import { toSocketIo } from '@mswjs/socket.io-binding';
 import { http, HttpResponse, ws } from 'msw';
 import { foundationPath } from '@/contracts/foundation';
 import type { NftUpdated } from '@/contracts/catalog';
 import { accountHandlers } from './account/handlers';
 import { catalogHandlers } from './catalog/handlers';
+import { currentSession } from './account/store';
+import { checkoutHandlers } from './checkout/handlers';
+import type { OrderUpdated } from '@/contracts/checkout';
 
 // MSW strips the default Socket.IO transport path before matching the URL.
 const socket = ws.link('/');
+const orders = new Map<
+  string,
+  {
+    publish: (user: string, event: OrderUpdated) => void;
+    close: () => void;
+  }
+>();
 const subscribers = new Map<
   string,
   { publish: (event: NftUpdated) => void; close: () => void }
@@ -14,12 +25,26 @@ const subscribers = new Map<
 
 export const handlers = [
   ...accountHandlers,
+  ...collectorHandlers,
+  ...checkoutHandlers((user, event) =>
+    orders.forEach((subscriber) => subscriber.publish(user, event)),
+  ),
   http.get(`/api${foundationPath}`, () =>
     HttpResponse.json({ message: 'Resposta interceptada', amount: '0.1' }),
   ),
   socket.addEventListener('connection', (connection) => {
     const { client } = toSocketIo(connection);
     const raw = connection.client;
+    client.on('orders.subscribe', (_event, sessionId: unknown) => {
+      orders.set(raw.id, {
+        publish: (user, event) => {
+          const session = currentSession();
+          if (session && session.id === sessionId && session.user.id === user)
+            client.emit('order.updated', event);
+        },
+        close: () => raw.close(),
+      });
+    });
     client.on('foundation.hello', () => {
       client.emit('foundation.ready', {
         message: 'Evento recebido pelo protocolo',
@@ -38,6 +63,7 @@ export const handlers = [
       () => {
         window.clearInterval(heartbeat);
         subscribers.delete(raw.id);
+        orders.delete(raw.id);
       },
       { once: true },
     );
@@ -45,8 +71,9 @@ export const handlers = [
   ...catalogHandlers(
     (event) => subscribers.forEach((subscriber) => subscriber.publish(event)),
     () => {
-      const open = [...subscribers.values()];
+      const open = [...subscribers.values(), ...orders.values()];
       subscribers.clear();
+      orders.clear();
       open.forEach((subscriber) => subscriber.close());
     },
   ),

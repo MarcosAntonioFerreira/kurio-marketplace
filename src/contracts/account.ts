@@ -22,7 +22,12 @@ export const registrationForm = registerInput
 export const session = z.object({
   id: z.string(),
   expiresAt: z.number().int(),
-  user: z.object({ id: z.string(), name: z.string(), email: z.email() }),
+  user: z.object({
+    id: z.string(),
+    name: z.string(),
+    email: z.email(),
+    avatar: z.string().nullable().optional(),
+  }),
 });
 export const favoriteId = z.string().regex(/^\d{3}$/);
 export const favoritesResponse = z.object({ ids: z.array(favoriteId) });

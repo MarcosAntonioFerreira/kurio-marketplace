@@ -179,7 +179,7 @@ test('cadastro valida confirmação, retorna conflito e persiste sem senha em cl
     const response = await fetch('/api/session');
     return {
       value: await response.json(),
-      state: sessionStorage.getItem('kurio.account.v1'),
+      state: localStorage.getItem('kurio.account.v2'),
     };
   });
   expect(session.value.user).toEqual(

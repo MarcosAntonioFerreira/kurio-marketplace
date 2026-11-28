@@ -1,6 +1,10 @@
+import { Link, useRouterState } from '@tanstack/react-router';
+import { normalizeCatalogSearch } from '@/contracts/catalog';
 import { NewsletterForm } from './newsletter-form';
 import type { ReactNode } from 'react';
 import { AccountControl } from '@/features/account/account-control';
+import { useSession } from '@/features/account/session';
+import { useCartQuery } from '@/features/checkout/basket';
 import { Button } from '@/components/ui/button';
 
 export const assets = '/assets';
@@ -21,6 +25,41 @@ export function Icon({
       width={width}
       height={height}
     />
+  );
+}
+
+function CartLink({ mobile = false }: { mobile?: boolean }) {
+  const { data: session } = useSession();
+  const { data } = useCartQuery(session ?? null, session !== undefined);
+  const count =
+    session === undefined
+      ? 0
+      : (data?.lines.reduce((total, line) => total + line.quantity, 0) ?? 0);
+  return (
+    <Link
+      to="/carrinho"
+      className={
+        mobile
+          ? 'cart-icon-link dock-action kurio-icon-action'
+          : 'cart-icon-link kurio-icon-action'
+      }
+      aria-label={
+        count
+          ? `Carrinho, ${count} ${count === 1 ? 'item' : 'itens'}`
+          : 'Carrinho'
+      }
+    >
+      <Icon
+        name={mobile ? 'mobile/cart-full' : 'desktop/cart'}
+        width={mobile ? 18 : 24}
+        height={mobile ? 17 : 24}
+      />
+      {count > 0 && (
+        <span className="cart-count" aria-hidden="true">
+          {count}
+        </span>
+      )}
+    </Link>
   );
 }
 
@@ -58,9 +97,7 @@ export function CatalogHeader({
         </nav>
         <div className="header-actions">
           {children}
-          <span aria-hidden="true">
-            <Icon name="desktop/cart" width={24} />
-          </span>
+          <CartLink />
           <AccountControl />
         </div>
       </div>
@@ -69,26 +106,41 @@ export function CatalogHeader({
 }
 
 export function MobileDock() {
+  const path = useRouterState({
+    select: ({ location }) => location.pathname.replace(/\/$/, '') || '/',
+  });
   return (
     <nav className="mobile-dock" aria-label="Navegação móvel">
-      <a
+      <Link
         className="dock-action"
-        href="#topo"
+        to="/"
+        search={normalizeCatalogSearch({})}
+        hash="topo"
+        activeOptions={{ exact: true, includeSearch: false }}
         aria-label="Início"
-        aria-current="page"
+        aria-current={path === '/' ? 'page' : undefined}
       >
         <Icon name="mobile/home" width={16} height={17} />
-      </a>
-      <span className="dock-action" aria-hidden="true">
+      </Link>
+      <Link
+        className="dock-action kurio-icon-action"
+        to="/favoritos"
+        aria-label="NFTs favoritos"
+      >
         <Icon name="mobile/heart-favorite-full" width={20} height={18} />
-      </span>
+      </Link>
       <span className="dock-scan" aria-hidden="true">
         <Icon name="mobile/scan" width={27} height={24} />
       </span>
-      <span className="dock-action" aria-hidden="true">
-        <Icon name="mobile/cart-full" width={18} height={17} />
-      </span>
-      <AccountControl compact />
+      <CartLink mobile />
+      <div
+        className="dock-account"
+        data-current={
+          path === '/perfil' || path === '/carteiras' ? 'true' : undefined
+        }
+      >
+        <AccountControl compact />
+      </div>
     </nav>
   );
 }

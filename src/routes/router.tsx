@@ -1,3 +1,7 @@
+import { CollectorPage } from '@/features/account/collector-page';
+import { ProfilePage } from '@/features/account/profile-page';
+import { WalletsPage } from '@/features/account/wallets-page';
+import { FavoritesPage } from '@/features/account/favorites-page';
 import {
   createRootRoute,
   createRoute,
@@ -12,6 +16,12 @@ import { CatalogDetailBridge } from '@/features/catalog/catalog-detail-bridge';
 import { AuthPage, authSearch } from '@/features/account/auth-page';
 import { CatalogHome } from '@/features/catalog/catalog-home';
 import { FoundationPage } from '@/features/foundation/foundation-page';
+import {
+  CartPage,
+  OrderPage,
+  PaymentPage,
+  ProtectedPurchase,
+} from '@/features/checkout/pages';
 
 const root = createRootRoute({
   component: AppLayout,
@@ -100,8 +110,76 @@ const registration = createRoute({
   ),
 });
 
+const profile = createRoute({
+  getParentRoute: () => root,
+  path: '/perfil',
+  component: () => (
+    <CollectorPage section="profile">
+      {(owner) => <ProfilePage owner={owner} />}
+    </CollectorPage>
+  ),
+});
+const wallets = createRoute({
+  getParentRoute: () => root,
+  path: '/carteiras',
+  component: () => (
+    <CollectorPage section="wallets">
+      {(owner) => <WalletsPage owner={owner} />}
+    </CollectorPage>
+  ),
+});
+const favorites = createRoute({
+  getParentRoute: () => root,
+  path: '/favoritos',
+  component: () => (
+    <CollectorPage section="favorites">
+      {(owner) => <FavoritesPage owner={owner} />}
+    </CollectorPage>
+  ),
+});
+
+const cart = createRoute({
+  getParentRoute: () => root,
+  path: '/carrinho',
+  component: CartPage,
+});
+const payment = createRoute({
+  getParentRoute: () => root,
+  path: '/pagamento',
+  component: () => (
+    <ProtectedPurchase path="/pagamento">
+      {(owner) => <PaymentPage owner={owner} />}
+    </ProtectedPurchase>
+  ),
+});
+const order = createRoute({
+  getParentRoute: () => root,
+  path: '/pedidos/$id',
+  component: OrderRoute,
+});
+function OrderRoute() {
+  const { id } = order.useParams();
+  return (
+    <ProtectedPurchase path="/pedidos/">
+      {(owner) => <OrderPage owner={owner} id={id} />}
+    </ProtectedPurchase>
+  );
+}
+
 export const router = createRouter({
-  routeTree: root.addChildren([index, foundation, nft, login, registration]),
+  routeTree: root.addChildren([
+    index,
+    foundation,
+    nft,
+    login,
+    registration,
+    profile,
+    wallets,
+    favorites,
+    cart,
+    payment,
+    order,
+  ]),
 });
 declare module '@tanstack/react-router' {
   interface Register {

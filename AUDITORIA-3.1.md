@@ -184,3 +184,10 @@ A árvore atual contém 49 assets, incluindo 33 SVGs. A seta esquerda está na r
 | --- | --- | ---: | --- | --- |
 | icons/arrow-right-icon.svg | 7×12 [0 0 7 12] | 315 | CD848750142F | Próxima página |
 | icons/arrow-right-button-icon.svg | 13×11 [0 0 13 11] | 433 | FCBFE4E27970 | CTA do Hero mobile |
+### Complemento da etapa 5
+
+| Caminho sob public/assets | Formato | Dimensões | Bytes | SHA-256 (prefixo) | Uso |
+| --- | --- | --- | --- | --- | --- |
+| banners/mobile/sage-nomad-banner-3.png | PNG | 620×732 | 881178 | B1938B668E43 | Slide principal Sage Nomad no Hero mobile |
+
+O arquivo tem o mesmo SHA-256 do banner desktop de oferta limitada. Os dois caminhos e os assets anteriores foram preservados.

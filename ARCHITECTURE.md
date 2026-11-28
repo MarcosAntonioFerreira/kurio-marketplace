@@ -82,3 +82,25 @@ Erros usam code e message. As operações privadas retornam 401 para sessão aus
 O antigo layout das rotas de autenticação desmontava a Home e montava uma segunda instância com capas substituídas por authBackdrop. Essa troca explicava a mudança visual dos NFTs e a perda do slide atual, inclusive quando os parâmetros da consulta continuavam equivalentes.
 
 A rota raiz agora mantém a mesma instância da página de origem durante login e cadastro. O contexto mantém a chave de catálogo normalizada, URL e rolagem. O fundo fica inerte no desktop e invisível no mobile. O Hero pausa enquanto a autenticação está aberta. As revalidações e assinaturas públicas de Socket.IO permanecem ativas. A notificação de cadastro fica acima do roteador, sobrevivendo ao retorno à rota anterior. O menu da conta confirma logout antes de chamar a API e reaproveita a limpeza da sessão.
+
+## Etapa 5 — perfil, carteiras e favoritos
+
+| Método e rota | Entrada e saída |
+| --- | --- |
+| GET / PATCH /api/profile | Leitura e atualização dos dados do coletor autenticado. PATCH retorna perfil confirmado com nome, usuário, e-mail, ENS, apelido e avatar. |
+| PATCH /api/profile/password | Senha atual e nova senha. A senha atual é verificada antes de atualizar o salt e o verificador PBKDF2. Retorno 204. |
+| GET / POST /api/wallets | Leitura das carteiras da conta ou criação de carteira com os campos do frame. Retorno 200 ou 201. |
+| PATCH / DELETE /api/wallets/:id | Atualização ou remoção restrita à conta autenticada. Retorno 200 ou 204. |
+
+- O identificador X-Kurio-Session continua exigido nas operações privadas. Consultas e mutations compartilham a limpeza por sessão existente. A camada simulada verifica a titularidade, e os callbacks só reconciliam o cache com a sessão que iniciou a operação.
+- Os dados da conta, verificadores PBKDF2, perfil, avatar, carteiras e favoritos agora ficam em localStorage por origem. A sessão permanece em sessionStorage com a duração existente. A migração copia o estado legado por aba somente quando ainda não há estado persistente e remove a chave antiga. O reset limpa ambas as versões dos dados e a sessão desta aba. A simulação continua limitada ao navegador e à mesma origem.
+- O contrato Wallet distingue principal e secundária. A validação EVM cobre prefixo 0x e 20 bytes hexadecimais. Solana exige Base58 de 32 bytes. A unicidade considera rede e endereço normalizado, preservando diferenciação de maiúsculas no Base58. O checkout poderá reutilizar o contrato sem depender da interface de cadastro. A indicação de carteira secundária igual à principal no frame não foi transformada em um segundo cadastro duplicado.
+- O avatar aceita PNG, JPEG ou WebP de até 250 KB. O perfil e o controle da conta refletem o avatar confirmado pela API.
+- A página de favoritos lê a relação privada já existente e compõe o catálogo com consultas públicas por ID. O desfavoritamento otimista remove imediatamente o cartão e o rollback o restaura caso a API falhe. As rotas /perfil, /carteiras e /favoritos redirecionam para autenticação e preservam o destino de retorno.
+
+## Etapa 6 — carrinho, pagamento e pedidos
+
+- `GET /api/cart` consulta a cotação atual. `PUT /api/cart/items` recebe NFT, edição e quantidade, com zero para remover e `X-Kurio-Add` para incremento. `PUT /api/cart/coupon` aplica ou remove o cupom. O visitante usa um identificador local. Na primeira consulta autenticada, o mock incorpora o carrinho visitante com limite por edição e consome a origem. O cache autenticado usa conta e sessão.
+- `POST /api/orders` recebe revisão, carteira e provedor, com `Idempotency-Key`. A mesma chave recupera a tentativa original e uma reutilização com conteúdo diferente retorna 409. `GET /api/orders/:id` exige a conta proprietária. Estados terminais preservam o snapshot da cotação. A UI guarda a tentativa na aba para retomar após falha de transporte ou autenticação.
+- `nft.updated` invalida a cotação do carrinho e do pagamento. `order.updated` envia ID de evento, pedido e versão pela conexão Socket.IO da sessão. O cliente consulta o REST ao receber uma versão nova, ao conectar ou reconectar e periodicamente enquanto pendente.
+- O checkout reutiliza as carteiras do perfil. As operações são locais e simuladas. Na Home de 414 px, a comparação com o frame confirmou a composição de duas colunas, Hero, abas, badge e dock. Permanecem diferenças nos indicadores do Hero, nos tamanhos dos botões de favorito e na arte de alguns itens da fixture do catálogo.

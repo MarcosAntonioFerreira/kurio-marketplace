@@ -94,9 +94,10 @@ test('menu de conta permite teclado e toque, cancela ou confirma logout', async 
     await expect(trigger).toBeFocused();
   }
   await trigger.click();
-  await expect(
-    page.getByRole('button', { name: /^Meu perfil/ }),
-  ).toBeDisabled();
+  await expect(page.getByRole('link', { name: 'Meu perfil' })).toHaveAttribute(
+    'href',
+    '/perfil',
+  );
   await page.getByRole('heading', { level: 1 }).click();
   await expect(exit).toHaveCount(0);
   await trigger.click();

@@ -48,3 +48,11 @@ Para testar falha de adição ou remoção, envie fail-add ou fail-remove ao con
 ## Newsletter demonstrativa
 
 O formulário do rodapé valida o endereço e exibe uma confirmação temporária. A inscrição é apenas demonstrativa no navegador, sem envio, persistência do e-mail ou integração com um serviço externo.
+
+## Perfil e carteiras simulados
+
+Perfil, avatar, contas cadastradas, carteiras e favoritos permanecem no navegador após encerrar a sessão. Use o cenário reset de POST /api/mock/account para restaurar os dados iniciais e limpar a sessão da aba. fail-private simula uma falha transitória na próxima operação de perfil ou carteira. Esses dados não são enviados a serviços externos.
+
+### Cenários de compra
+
+No carrinho, use `KURIO10` para aplicar desconto e `EXPIRADO` para testar cupom expirado. No ambiente simulado, `POST /api/mock/checkout` recebe `{"type":"slow"}`, `decline`, `timeout`, `offline`, `success` ou `reset`. O cenário `timeout` cria o pedido e interrompe a resposta, permitindo retomar a mesma tentativa. `reset` limpa carrinhos e pedidos simulados.

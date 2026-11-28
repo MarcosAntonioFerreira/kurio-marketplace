@@ -1,12 +1,18 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { useRouter, useRouterState } from '@tanstack/react-router';
+import { Link, useRouter, useRouterState } from '@tanstack/react-router';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/features/catalog/home-composition';
 import { accountMessage, endSession, unauthorized } from './account-api';
 import { replaceSession, useSession } from './session';
 
-export function AccountControl({ compact = false }: { compact?: boolean }) {
+export function AccountControl({
+  compact = false,
+  sidebar = false,
+}: {
+  compact?: boolean;
+  sidebar?: boolean;
+}) {
   const { data: owner, isPending } = useSession();
   const client = useQueryClient();
   const router = useRouter();
@@ -58,6 +64,59 @@ export function AccountControl({ compact = false }: { compact?: boolean }) {
       setBusy(false);
     }
   }
+
+  function requestLogout() {
+    setOpen(false);
+    setError('');
+    confirmation.current?.showModal();
+    cancel.current?.focus();
+  }
+  const dialog = (
+    <dialog
+      ref={confirmation}
+      className="logout-dialog"
+      aria-labelledby={id + '-title'}
+      aria-describedby={id + '-description'}
+      onCancel={(event) => {
+        event.preventDefault();
+        if (!busy) closeConfirmation();
+      }}
+    >
+      <h2 id={id + '-title'}>Deseja sair da sua conta?</h2>
+      <p id={id + '-description'}>
+        Você poderá entrar novamente a qualquer momento.
+      </p>
+      {error && <p role="alert">{error}</p>}
+      <div className="logout-actions">
+        <Button
+          ref={cancel}
+          variant="outline"
+          type="button"
+          disabled={busy}
+          onClick={closeConfirmation}
+        >
+          Cancelar
+        </Button>
+        <Button type="button" disabled={busy} onClick={() => void confirm()}>
+          Sair da conta
+        </Button>
+      </div>
+    </dialog>
+  );
+  if (sidebar)
+    return (
+      <>
+        <button
+          ref={trigger}
+          type="button"
+          className="collector-logout"
+          onClick={requestLogout}
+        >
+          <Icon name="login-logout" width={18} /> Sair
+        </button>
+        {dialog}
+      </>
+    );
 
   return (
     <div
@@ -124,11 +183,21 @@ export function AccountControl({ compact = false }: { compact?: boolean }) {
           }
         }}
       >
-        <Icon
-          name={compact ? 'mobile/user-full' : owner ? 'user' : 'login-logout'}
-          width={15}
-          height={17}
-        />
+        {owner?.user.avatar ? (
+          <img
+            src={owner.user.avatar}
+            className="account-avatar account-avatar-small"
+            alt=""
+          />
+        ) : (
+          <Icon
+            name={
+              compact ? 'mobile/user-full' : owner ? 'user' : 'login-logout'
+            }
+            width={15}
+            height={17}
+          />
+        )}
         {!compact && label}
         {!compact && owner && (
           <Icon name="desktop/arrow-down" width={14} height={14} />
@@ -136,53 +205,15 @@ export function AccountControl({ compact = false }: { compact?: boolean }) {
       </button>
       {owner && open && (
         <div className="account-dropdown" id={id} aria-label="Opções da conta">
-          <button type="button" disabled>
-            Meu perfil <small>Em breve</small>
-          </button>
-          <button
-            ref={menuAction}
-            type="button"
-            onClick={() => {
-              setOpen(false);
-              setError('');
-              confirmation.current?.showModal();
-              cancel.current?.focus();
-            }}
-          >
+          <Link to="/perfil" onClick={() => setOpen(false)}>
+            Meu perfil
+          </Link>
+          <button ref={menuAction} type="button" onClick={requestLogout}>
             Sair
           </button>
         </div>
       )}
-      <dialog
-        ref={confirmation}
-        className="logout-dialog"
-        aria-labelledby={id + '-title'}
-        aria-describedby={id + '-description'}
-        onCancel={(event) => {
-          event.preventDefault();
-          if (!busy) closeConfirmation();
-        }}
-      >
-        <h2 id={id + '-title'}>Deseja sair da sua conta?</h2>
-        <p id={id + '-description'}>
-          Você poderá entrar novamente a qualquer momento.
-        </p>
-        {error && <p role="alert">{error}</p>}
-        <div className="logout-actions">
-          <Button
-            ref={cancel}
-            variant="outline"
-            type="button"
-            disabled={busy}
-            onClick={closeConfirmation}
-          >
-            Cancelar
-          </Button>
-          <Button type="button" disabled={busy} onClick={() => void confirm()}>
-            Sair da conta
-          </Button>
-        </div>
-      </dialog>
+      {dialog}
     </div>
   );
 }

@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { isAxiosError } from 'axios';
 import Decimal from 'decimal.js';
+import { AddToCart } from '@/features/checkout/cart-actions';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import {
@@ -255,9 +256,13 @@ function DetailContent({ nft }: { nft: Nft }) {
               {total} ETH
             </strong>
             <div className="detail-ctas">
-              <Button disabled title="Carrinho indisponível nesta etapa">
-                Comprar NFT
-              </Button>
+              <AddToCart
+                item={
+                  edition
+                    ? { nftId: nft.id, editionId: edition.id, quantity }
+                    : null
+                }
+              />
               <button
                 className="detail-mobile-cart"
                 type="button"

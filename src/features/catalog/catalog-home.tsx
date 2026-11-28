@@ -57,7 +57,7 @@ function CatalogSearchForm({
   );
 }
 
-function NftCard({ item, index }: { item: NftSummary; index: number }) {
+export function NftCard({ item, index }: { item: NftSummary; index: number }) {
   return (
     <li className="nft-card">
       <Link
@@ -67,14 +67,19 @@ function NftCard({ item, index }: { item: NftSummary; index: number }) {
         aria-label={item.name}
       >
         <div className="nft-image">
-          <img
-            src={item.image.url}
-            alt={item.image.alt}
-            width={item.image.width}
-            height={item.image.height}
-            loading={index < 2 ? 'eager' : 'lazy'}
-          />
-          {item.rare && <span className="nft-badge">Raro</span>}
+          <div
+            className="nft-art"
+            style={{ aspectRatio: item.image.width / item.image.height }}
+          >
+            <img
+              src={item.image.url}
+              alt={item.image.alt}
+              width={item.image.width}
+              height={item.image.height}
+              loading={index < 2 ? 'eager' : 'lazy'}
+            />
+            {item.rare && <span className="nft-badge">Raro</span>}
+          </div>
         </div>
         <h3>{item.name}</h3>
         <p>

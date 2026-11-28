@@ -13,6 +13,7 @@ import {
   readFavorites,
   register,
   saveFavorite,
+  setPrivateFailure,
 } from './store';
 
 function error(status: number, code: string, message: string) {
@@ -94,11 +95,14 @@ export const accountHandlers = [
           'fail-add',
           'fail-remove',
           'delay-read',
+          'fail-private',
         ]),
       })
       .safeParse(await request.json().catch(() => null));
     if (!action.success) return invalid();
     configureAccountScenario(action.data.type);
+    if (action.data.type === 'fail-private' || action.data.type === 'reset')
+      setPrivateFailure(action.data.type === 'fail-private');
     return new HttpResponse(null, { status: 204 });
   }),
 ];

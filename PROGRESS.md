@@ -107,3 +107,31 @@ Ambiente, Figma e fundação. Aguarda aprovação explícita. Registrar ao fim d
 - Mais desta coleção usava apenas cinco itens e ocultava os estados de erro ou vazio. Agora agrupa os resultados da API, exclui o NFT atual e exibe navegação e recuperação de erro. Os ícones sociais receberam feedback visual sem destinos externos.
 - Lint, typecheck, build demo e git diff --check passaram. Playwright: 51 passaram e 3 omitidos por duplicação ou cenário exclusivo desktop. Evidências no relatório, com capturas em 390, 414, 768 e 1440 px. Build com aviso de chunk de 531,26 kB minificado.
 - Aguardando aprovação definitiva da etapa 4. Nenhum commit ou push.
+
+## Etapa 5 — perfil do colecionador, carteiras e favoritos
+
+- A etapa 4 foi consolidada no commit `18c544a`. O único arquivo pendente antes da etapa 5 era `public/assets/banners/mobile/sage-nomad-banner-3.png`.
+- Perfil protegido com edição de nome, avatar e senha. A API simulada verifica a senha atual e guarda somente o verificador com salt. Carteiras principal e secundária têm inclusão, edição e remoção confirmada. A duplicidade usa rede e endereço normalizado.
+- Dados simulados da conta persistem em `localStorage`, com migração do armazenamento anterior. A sessão continua com expiração e isolamento por aba. Consultas e mutações privadas são vinculadas à conta e à sessão.
+- A lista de favoritos usa os IDs da conta e reaproveita os cards do catálogo. O acesso pelo dock preserva o retorno após autenticação. Ajustados o badge RARO, o contraste da miniatura selecionada e o banner mobile de Sage Nomad.
+- A validação de carteiras verifica o formato das redes suportadas. A confirmação de propriedade permanece fora da simulação. A ação visual de usar a mesma carteira da referência ficou pendente para preservar a regra aprovada de duplicidade.
+- Lint, typecheck, build demo e `git diff --check` passaram. Playwright completo em Chromium desktop e mobile: 62 passaram e 4 foram omitidos por duplicação de capturas ou cenário exclusivo desktop. Os testes cobrem perfil, senha, avatar, carteiras, favoritos, isolamento, expiração, migração, falhas e recuperação. O build emitiu aviso de chunk principal com 548,03 kB minificados.
+- O relatório `playwright-report/index.html` contém oito capturas de perfil e carteiras em 390, 414, 768 e 1440 px e evidências dos ajustes da Home e do detalhe.
+- Aguardando aprovação da etapa 5 e autorização para seu commit. Etapa 6 ainda não iniciada.
+
+## Etapa 6 — carrinho, pagamento e confirmação
+
+- Carrinho por NFT e edição com persistência, migração do visitante após login, ajuste de quantidade, remoção, cupons e totais da API simulada. Alterações de catálogo via Socket.IO atualizam a cotação e bloqueiam itens indisponíveis.
+- Pagamento protegido usa carteiras da conta, seleção individual de carteira e de provedor, troca de carteira e revisão da cotação. Pedidos usam chave de idempotência e guardam o snapshot. A rota de pedido recupera pendência, confirmação ou recusa pela API.
+- O dock leva à Home de outras rotas e sinaliza a seção ativa. A conta mobile usa dropdown e o conteúdo de favoritos tem margens laterais.
+- Comparação da Home em 414 px registrada em ARCHITECTURE.md. Pagamento mobile segue o frame local. O resumo inclui as linhas de valores e os dados do coletor exigidos no desafio.
+- A rodada focada passou com 25 testes e 3 omissões previstas. Foram geradas capturas de carrinho e pagamento em 390, 414, 768 e 1440 px. Build demo com aviso de chunk maior que 500 kB.
+- Validação final: lint, typecheck, build demo e git diff --check passaram. Playwright completo: 72 passaram e 6 foram omitidos por duplicação de capturas ou por execução exclusiva de um viewport. Relatório em playwright-report/index.html.
+- A evidência visual desta etapa são capturas anexadas ao relatório. Ainda faltam baselines versionadas e um teste específico de desconexão durante pedido pendente. A etapa segue para revisão do usuário.
+
+## Etapa 6 — revisão do perfil e carrinho
+
+- Restaurado o menu lateral desktop na ordem do frame, com ícones originais, destaque lateral da rota ativa e divisória antes de Sair. O logout reutiliza o diálogo existente. As quatro opções auxiliares estão desabilitadas e identificadas como indisponíveis. O dropdown mobile foi preservado.
+- O badge de carrinho deriva a soma das quantidades da consulta TanStack Query compartilhada, com chaves separadas por conta e sessão e ocultação quando vazio.
+- Causa reproduzida em desktop e mobile: um HTTP 503 durante a revalidação acionava o mesmo aviso da falha inicial via isError, embora o TanStack Query mantivesse os itens e valores anteriores. O aviso agora distingue o erro de revalidação e o carrinho bloqueia o avanço até recuperar a cotação. O pagamento mantém revalidação antes de criar o pedido.
+- Lint, typecheck, build demo e git diff --check passaram. Playwright completo: 74 passaram e 6 omissões previstas. O relatório contém as capturas atualizadas de perfil e carrinho. O build manteve o aviso de chunk acima de 500 kB.

@@ -10,6 +10,7 @@ const slides = [
     height: 450,
     mobile: 'banners/mobile/emerald-ape-banner-hero-1.png',
     mobileWidth: 138,
+    mobileHeight: 138,
   },
   {
     name: 'Neon Vessel',
@@ -18,14 +19,16 @@ const slides = [
     height: 500,
     mobile: 'nfts/nft-neon-vessel-552.png',
     mobileWidth: 250,
+    mobileHeight: 250,
   },
   {
     name: 'Sage Nomad',
     desktop: 'sage-nomad-banner-oferta-limitada.png',
     width: 620,
     height: 732,
-    mobile: 'banners/mobile/sage-nomad-banner-hero-2.png',
-    mobileWidth: 58,
+    mobile: 'banners/mobile/sage-nomad-banner-3.png',
+    mobileWidth: 620,
+    mobileHeight: 732,
   },
 ] as const;
 
@@ -121,7 +124,7 @@ export function HomeHero({ paused = false }: { paused?: boolean }) {
               src={`${assets}/${slide.mobile}`}
               alt={slide.name}
               width={slide.mobileWidth}
-              height={slide.mobileWidth}
+              height={slide.mobileHeight}
               fetchPriority={index === 0 ? 'high' : 'low'}
             />
           </picture>

@@ -222,12 +222,8 @@ test('capturas e foco nas larguras da Home', async ({ page }, testInfo) => {
 test('distingue falha de revalidação com cards em cache', async ({ page }) => {
   await page.goto('/');
   await expect(cards(page)).toHaveCount(9);
-  await page.evaluate(async () => {
-    const mockModule = '/src/mocks/browser.ts';
-    const { worker } = await import(mockModule);
-    worker.stop();
-    window.dispatchEvent(new Event('visibilitychange'));
-  });
+  expect(await action(page, { type: 'fail-list' })).toBe(204);
+  expect(await action(page, { type: 'disconnect' })).toBe(204);
   await expect(
     page.getByText('Não foi possível atualizar o catálogo.'),
   ).toBeVisible();
@@ -235,11 +231,6 @@ test('distingue falha de revalidação com cards em cache', async ({ page }) => 
   await expect(
     page.getByText('Não foi possível carregar o catálogo.'),
   ).toHaveCount(0);
-  await page.evaluate(async () => {
-    const mockModule = '/src/mocks/browser.ts';
-    const { worker } = await import(mockModule);
-    await worker.start();
-  });
   await page
     .getByRole('button', { name: 'Tentar atualizar novamente' })
     .click();

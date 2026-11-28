@@ -1,11 +1,12 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
+import { useEffect, useEffectEvent, useState } from 'react';
 import { io } from 'socket.io-client';
 import { nftUpdated } from '@/contracts/catalog';
 import { catalogKeys } from './catalog-api';
 
-export function useCatalogRealtime() {
+export function useCatalogRealtime(onReconcile?: () => void) {
   const queryClient = useQueryClient();
+  const reconcileExtra = useEffectEvent(() => onReconcile?.());
   const [notice, setNotice] = useState('');
   useEffect(() => {
     const socket = io({
@@ -19,6 +20,7 @@ export function useCatalogRealtime() {
     let active = true;
 
     async function reconcile() {
+      reconcileExtra();
       await queryClient.cancelQueries({ queryKey: catalogKeys.all });
       if (active)
         await queryClient.invalidateQueries({ queryKey: catalogKeys.all });

@@ -32,6 +32,7 @@ const action = z.discriminatedUnion('type', [
   z.object({ type: z.literal('duplicate') }),
   z.object({ type: z.literal('old') }),
   z.object({ type: z.literal('disconnect') }),
+  z.object({ type: z.literal('fail-list') }),
 ]);
 type Update = NonNullable<ReturnType<typeof updateNft>>;
 let latestEvent: Update | undefined;
@@ -40,8 +41,13 @@ export function catalogHandlers(
   publish: (event: Update) => void,
   disconnect: () => void,
 ) {
+  let failNextList = false;
   return [
     http.get('/api/nfts', async ({ request }) => {
+      if (failNextList) {
+        failNextList = false;
+        return error('CATALOG_UNAVAILABLE', 'Catálogo indisponível.', 503);
+      }
       const raw = Object.fromEntries(new URL(request.url).searchParams);
       const result = catalogSearch.safeParse(raw);
       if (!result.success)
@@ -75,6 +81,7 @@ export function catalogHandlers(
       const command = parsed.data;
       switch (command.type) {
         case 'reset':
+          failNextList = false;
           resetCatalog();
           if (latestEvent) disconnect();
           latestEvent = undefined;
@@ -99,6 +106,9 @@ export function catalogHandlers(
           break;
         case 'disconnect':
           disconnect();
+          break;
+        case 'fail-list':
+          failNextList = true;
           break;
       }
       return new HttpResponse(null, { status: 204 });
