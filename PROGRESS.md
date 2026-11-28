@@ -135,3 +135,10 @@ Ambiente, Figma e fundação. Aguarda aprovação explícita. Registrar ao fim d
 - O badge de carrinho deriva a soma das quantidades da consulta TanStack Query compartilhada, com chaves separadas por conta e sessão e ocultação quando vazio.
 - Causa reproduzida em desktop e mobile: um HTTP 503 durante a revalidação acionava o mesmo aviso da falha inicial via isError, embora o TanStack Query mantivesse os itens e valores anteriores. O aviso agora distingue o erro de revalidação e o carrinho bloqueia o avanço até recuperar a cotação. O pagamento mantém revalidação antes de criar o pedido.
 - Lint, typecheck, build demo e git diff --check passaram. Playwright completo: 74 passaram e 6 omissões previstas. O relatório contém as capturas atualizadas de perfil e carrinho. O build manteve o aviso de chunk acima de 500 kB.
+
+## Complementação do catálogo — revisão autorizada
+
+- A fixture padrão passa a conter 24 NFTs, com os nove originais do Figma preservados e 15 personagens novos. A primeira página continua seguindo a ordenação por data da API. O cenário partial mantém os 19 registros anteriores.
+- Os novos itens cobrem as nove categorias, com cinco registros por rede. Edições, preços em ETH, limites, estoques, datas, raridade, destaques, descrições e atributos são fixos na fixture. Kong Iron Fist usa o asset corrigido, Kongfan usa o token e o arquivo #408, e What Hero segue o nome do asset #415.
+- A leitura de snapshots do catálogo conserva atualizações de IDs que continuam na fixture e incorpora os novos registros. As validações de compra existentes bloqueiam as duas edições esgotadas de Freykong na interface e na API.
+- Validação final em Chromium desktop e mobile: 78 testes passaram e 6 omissões foram previstas. Lint, typecheck, build demo e git diff --check passaram. O relatório Playwright inclui a ordem dos originais, filtros com 2, 1 e 0 resultados, paginação 9/9/6 e HTTP 409 para ambas as edições de Freykong. O build manteve o aviso de chunk acima de 500 kB.

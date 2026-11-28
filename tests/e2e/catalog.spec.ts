@@ -49,6 +49,95 @@ test('REST, detalhe e parâmetros inválidos', async ({ page }) => {
   ).toBeVisible();
 });
 
+test('fixture padrão preserva os originais e permite filtros combinados', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(cards(page)).toHaveCount(9);
+  const result = await page.evaluate(async () => {
+    async function list(search = '') {
+      const response = await fetch('/api/nfts' + search);
+      if (!response.ok)
+        throw new Error('Falha na listagem: ' + response.status);
+      const { items, totalItems, facets } = await response.json();
+      return {
+        ids: items.map((item: { id: string }) => item.id),
+        totalItems,
+        facets,
+      };
+    }
+    return await Promise.all([
+      list(),
+      list('?category=arte-3d&network=polygon'),
+      list('?category=arte-3d&network=polygon&maxPriceEth=1'),
+      list('?category=arte-3d&network=ethereum'),
+      list('?category=fotografia&network=solana'),
+      list('?category=musica&segment=trending'),
+    ]);
+  });
+  const [first, multiple, single, emptyNetwork, emptyCategory, trending] =
+    result;
+  expect(first.ids).toEqual([
+    '042',
+    '009',
+    '552',
+    '118',
+    '314',
+    '088',
+    '207',
+    '071',
+    '160',
+  ]);
+  expect(first.totalItems).toBe(24);
+  expect(Object.keys(first.facets.categories)).toHaveLength(9);
+  expect(first.facets.networks).toEqual({
+    ethereum: 14,
+    polygon: 5,
+    solana: 5,
+  });
+  expect(multiple.ids).toEqual(['407', '408']);
+  expect(single.ids).toEqual(['408']);
+  expect(emptyNetwork.ids).toEqual([]);
+  expect(emptyCategory.ids).toEqual([]);
+  expect(trending.ids).toEqual(['405']);
+});
+
+test('Freykong esgotado é bloqueado no detalhe e pela API do carrinho', async ({
+  page,
+}) => {
+  await page.goto('/nfts/413');
+  await expect(
+    page.getByRole('heading', { name: 'Freykong #413' }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'Comprar NFT' }),
+  ).toBeDisabled();
+  const result = await page.evaluate(async () => {
+    const detail = await (await fetch('/api/nfts/413')).json();
+    const status = await Promise.all(
+      detail.editions.map(
+        async (edition: { id: string }) =>
+          (
+            await fetch('/api/cart/items', {
+              method: 'PUT',
+              headers: {
+                'Content-Type': 'application/json',
+                'X-Kurio-Visitor': crypto.randomUUID(),
+              },
+              body: JSON.stringify({
+                nftId: '413',
+                editionId: edition.id,
+                quantity: 1,
+              }),
+            })
+          ).status,
+      ),
+    );
+    return { available: detail.available, status };
+  });
+  expect(result).toEqual({ available: false, status: [409, 409] });
+});
+
 test('filtros, ordenação, paginação parcial, histórico e busca vazia', async ({
   page,
 }) => {
@@ -254,7 +343,12 @@ test('setas respeitam os limites e sincronizam a página na URL', async ({
     'aria-current',
     'page',
   );
+  await expect(cards(page)).toHaveCount(9);
+  await next.click();
+  await expect(page).toHaveURL(/(?:\?|&)page=3(?:&|$)/);
+  await expect(cards(page)).toHaveCount(6);
   await expect(next).toBeDisabled();
+  await previous.click();
   await previous.click();
   await expect(page.getByRole('button', { name: 'Página 1' })).toHaveAttribute(
     'aria-current',

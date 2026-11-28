@@ -124,6 +124,9 @@ test('abrir e fechar autenticação preserva a Home e pausa o slide no desktop',
   hasTouch,
 }) => {
   test.skip(hasTouch, 'A preservação do fundo é observável no desktop.');
+  await page.addInitScript(() =>
+    sessionStorage.setItem('kurio.catalog.scenario', 'partial'),
+  );
   await page.clock.install();
   await page.goto(
     '/?category=arte-digital&network=ethereum&sort=price-desc&page=2',

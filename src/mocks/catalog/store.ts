@@ -35,8 +35,13 @@ function load(): Nft[] {
     const stored = sessionStorage.getItem(key);
     if (stored) {
       const state = JSON.parse(stored);
-      if (state.scenario === scenario)
-        return nftDetail.array().parse(state.items);
+      if (state.scenario === scenario) {
+        const saved = nftDetail.array().parse(state.items);
+        const byId = new Map(saved.map((item) => [item.id, item]));
+        return catalogSeed(scenario === 'partial').map(
+          (item) => byId.get(item.id) ?? item,
+        );
+      }
     }
   } catch {
     /* A fresh seed also works when storage is unavailable. */
