@@ -44,3 +44,40 @@ Ambiente, Figma e fundação. Aguarda aprovação explícita. Registrar ao fim d
 - Próxima etapa proposta: Catálogo, detalhe e conta, mediante aprovação explícita e com referências visuais fornecidas pelo usuário.
 
 - npm run audit validou a configuração do Lighthouse no preview local do build demo em /fundacao. A rota respondeu HTTP 200 e os relatórios foram gerados em lighthouse-report/foundation.html e lighthouse-report/foundation.json. A auditoria oficial das telas de início e detalhe ocorrerá na etapa prevista no PLAN.md.
+
+## Etapa 3.1 — auditoria visual, inventário e contratos propostos
+
+- Revisados 9 frames desktop, 6 mobile e 47 assets locais. Verificações de PNG, XML SVG, dimensões, alfa, SHA-256, duplicidades e exclusão Git das referências registradas em AUDITORIA-3.1.md.
+- Identificados três grupos de arquivos idênticos e divergências de arte, tokens de NFT, edições e valores entre frames. As propostas de fonte canônica, contratos, galeria e fixtures aguardam aprovação.
+- Próxima etapa proposta: 3.2, com contratos, store e fixtures de catálogo/detalhe e limites de interface a confirmar. Aguarda autorização explícita.
+
+## Etapa 3.2 — Design System, catálogo e Home
+
+- Implementados tokens Kurio, Roboto Mono local 5.3.0, Home responsiva e infraestrutura de catálogo/detalhe com REST, MSW e Socket.IO. O seed preserva os nove IDs originais e inclui 9 registros fictícios (10 no cenário partial).
+- npm run lint, npm run typecheck e npm run build -- --mode demo passaram. O build informou chunk de 502,65 kB minificado (163,15 kB gzip).
+- npm test -- --workers=2: 13 passaram, 1 omitido intencionalmente para não duplicar as capturas. Cobertura inclui REST/404/400, busca, combinação de filtros, ordenação, página parcial, recarga e histórico, falha e recuperação, resposta obsoleta, atualização Socket.IO, repetição, versão antiga e reconexão.
+- Capturas de 390, 414, 768 e 1440 px anexadas ao relatório playwright-report/index.html. Imagens visíveis decodificadas, largura sem overflow e foco/restauração do drawer conferidos. A comparação visual foi manual. Auditoria Lighthouse formal e regressão por baseline seguem para as etapas previstas.
+- A política de preço ao esgotar a edição padrão segue pendente. Próxima proposta: interface completa do detalhe, mediante OK explícito. Nenhum commit.
+
+## Etapa 3.2 — revisão visual e funcional da Home
+
+- Rodapé e Diário da Cunhagem revisados a partir dos recortes desktop do Figma. Restaurados textos, proporções, metadados, contatos, divisórias, círculos W/C/D, ícones sociais originais e carteiras. Campo de newsletter e Enviar são desabilitados. Ler mais é apenas visual.
+- Hero alterna Emerald Ape, Neon Vessel e Sage Nomad em loop a cada 6 s, com transição de 400 ms, seleção manual e pausa por foco, ponteiro ou controle explícito. Movimento reduzido desabilita o avanço inicial e a animação. Sem export dedicado de Neon para o Hero mobile, foi usado o PNG de catálogo correspondente.
+- npm run lint, npm run typecheck, npm run build -- --mode demo e npm test -- --workers=2 concluídos. Playwright: 21 passaram, 1 execução omitida para evitar duplicação de capturas. O servidor de teste usa porta própria com bypass do lock Vite para coexistir com a sessão de desenvolvimento existente. O build manteve aviso de tamanho do bundle (505,69 kB minificado).
+- Aviso de catálogo com NFTs renderizados não reproduzido. A falha de rede simulada exibiu o erro e a tentativa seguinte restaurou os cards sem a mensagem nos projetos desktop e mobile. Infraestrutura e contratos preservados.
+- Evidências em playwright-report/index.html e test-results: Home em 390, 414, 768 e 1440 px e rodapé nas três larguras compactas. Comparação visual manual com os frames de 414 e 1440 px. As demais larguras são adaptações.
+- Aguardando aprovação definitiva da etapa 3.2. Nenhum commit realizado.
+
+## Etapa 3.2 — ajustes finais de interação e catálogo
+
+- Hero com controles de 44 × 44 px, indicadores visuais de 9 px, pausa independente e sobreposição de Sage alinhada à arte de Emerald no frame mobile. Setas originais incorporadas ao CTA, à paginação e aos seletores. O inventário registra a seta para baixo ainda presente em icons/desktop.
+- Paginação anterior/próxima com limites, estado desabilitado e URL preservada. Interações centralizadas em CSS com escalas aprovadas no hover e feedback sem escala no toque.
+- Reproduzida a mensagem de erro original com nove cards em cache ao forçar falha de revalidação via retorno de foco. A condição isError tratava da mesma forma falha inicial e refetch. A interface agora distingue isRefetchError, preserva os cards e oferece nova tentativa. Contratos, MSW e configuração da Query preservados. O gatilho exato da captura original não foi identificado.
+- Lint, typecheck, build demo e suíte Playwright passaram, com 27 testes e 1 execução omitida para evitar capturas duplicadas. Verificados os três slides nos dois projetos, setas, cache, recuperação, hover/toque, assets renderizados e ausência de overflow nas quatro larguras. Capturas em playwright-report/index.html. Build com aviso de chunk de 506,50 kB minificado.
+- Aguardando aprovação definitiva da etapa 3.2. Nenhum commit realizado.
+
+## Etapa 3.2 — ajuste pontual dos banners promocionais
+
+- Conferidos os textos e o alinhamento no frame desktop. Os dois botões Explorar usam o SVG original de seta à direita e o estilo de interação do Design System. A segunda descrição usa o trecho visível no frame, que termina em “que definem a”. Os banners permanecem fora da composição mobile conforme a referência local.
+- Lint, typecheck e build demo passaram. Playwright: 29 passaram e 1 execução omitida para evitar capturas duplicadas. O relatório inclui a captura dos banners desktop, a verificação da seta e do destino dos links e a conferência do recorte mobile. Build com aviso de chunk de 506,71 kB minificado.
+- Ajuste restrito aos banners, teste e registro de progresso. Etapa 4 aguarda autorização.

@@ -11,7 +11,8 @@ export default defineConfig({
     { name: 'chromium-mobile', use: { ...devices['Pixel 7'] } },
   ],
   webServer: {
-    command: 'npm run dev -- --host 127.0.0.1 --port 4173 --strictPort',
+    command:
+      'npm run dev -- --host 127.0.0.1 --port 4173 --strictPort --bypass-lock',
     url: baseURL,
   },
 });

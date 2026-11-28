@@ -28,3 +28,13 @@ npm run audit
 O teste inicia seu próprio servidor na porta 4173. Encerre o preview antes de executar o teste. Para auditar, mantenha o preview ativo na porta 4173 ou passe outra URL com `npm run audit -- <url>`. A auditoria da fundação grava HTML e JSON em `lighthouse-report/`. Os relatórios Playwright ficam em `playwright-report/` e traces de falhas em `test-results/`.
 
 A configuração Vercel usa o modo `demo` e fallback SPA para acesso direto às rotas.
+
+## Home e catálogo
+
+A Home está em /. A rota /nfts/:id demonstra a leitura REST do detalhe. A demonstração de fundação permanece em /fundacao.
+
+Os presets de mock do catálogo são default, partial, slow, out-of-order, offline-once e error-once. Configure VITE_CATALOG_SCENARIO no ambiente local ou defina sessionStorage['kurio.catalog.scenario'] no navegador e recarregue. O cenário partial inclui 19 NFTs. O cenário padrão tem 18.
+
+No ambiente com MSW ativo, POST /api/mock/catalog é um controle de teste. Aceita objetos com type igual a reset, disconnect, duplicate ou old. Para simular alteração, envie type update, id, price em string ETH e quantity inteira para a edição padrão. Após reset, recarregue a página para recriar o cache e a conexão do cliente. Os controles não fazem parte da interface pública.
+
+As capturas da Home são anexadas ao relatório Playwright e também ficam em test-results/.
