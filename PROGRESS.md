@@ -1,4 +1,4 @@
-﻿# Progresso e pendências
+# Progresso e pendências
 
 ## Revisão documental concluída
 
@@ -142,3 +142,52 @@ Ambiente, Figma e fundação. Aguarda aprovação explícita. Registrar ao fim d
 - Os novos itens cobrem as nove categorias, com cinco registros por rede. Edições, preços em ETH, limites, estoques, datas, raridade, destaques, descrições e atributos são fixos na fixture. Kong Iron Fist usa o asset corrigido, Kongfan usa o token e o arquivo #408, e What Hero segue o nome do asset #415.
 - A leitura de snapshots do catálogo conserva atualizações de IDs que continuam na fixture e incorpora os novos registros. As validações de compra existentes bloqueiam as duas edições esgotadas de Freykong na interface e na API.
 - Validação final em Chromium desktop e mobile: 78 testes passaram e 6 omissões foram previstas. Lint, typecheck, build demo e git diff --check passaram. O relatório Playwright inclui a ordem dos originais, filtros com 2, 1 e 0 resultados, paginação 9/9/6 e HTTP 409 para ambas as edições de Freykong. O build manteve o aviso de chunk acima de 500 kB.
+
+## Etapa 7 — homologação local
+
+- Adicionados Limpar filtros, cupons KURIO10, GENESIS20 e EXPIRED10 e equivalências demonstrativas de POL/SOL. O estado da URL e a cotação canônica em ETH foram preservados. O reset limpa também tentativas de checkout desta aba.
+- Conferidas as nove capturas desktop contra os frames locais e as seis referências mobile disponíveis contra as capturas de 414 px. O relatório inclui 390, 414, 768 e 1440 px e oito baselines de Home, detalhe, carrinho e pagamento, separadas por viewport no Chromium para Windows.
+- Permanecem diferenças visuais no resumo do carrinho, na organização do formulário desktop de pagamento e na composição do recibo. A comparação de Home, detalhe, autenticação, perfil e carteiras mostrou composição equivalente com diferenças de espaçamento, rótulos e estados. Os frames restritos permanecem locais.
+- As imagens dos 15 NFTs agora são servidas como WebP a 960 px. Os arquivos usados pela interface caíram de 42.614.620 para 3.196.628 bytes. O maior chunk do build caiu de 562,52 kB para aproximadamente 472 kB. A inicialização do MSW permanece anterior ao carregamento do cliente Socket.IO.
+- Criado HOMOLOGACAO.md com contas e carteiras fictícias, cupons, catálogo, roteiro de compra, falhas, expiração, reconexão e reset. A configuração Vercel usa build demo e fallback SPA. O preview local está em http://127.0.0.1:4175/.
+- Instalação em cópia temporária com npm ci. Nessa cópia, lint, typecheck, build demo e Playwright passaram. A suíte registrou 96 testes aprovados e 6 omissões por escopo de viewport ou duplicação de capturas. As oito baselines foram comparadas sem regeneração na rodada final.
+- Os E2E demonstram isolamento de carrinhos e pedidos entre contas, HTTP 404 para pedido de outro usuário, fusão do visitante, idempotência e conflito, reconexão durante a pendência, recusa, timeout, revalidação, reset, preservação de itens não comprados e imutabilidade do recibo. O descarte de um evento de pedido da sessão anterior permanece sem cenário E2E dedicado.
+- A validação local confirmou fallback de rota e artefatos MSW. As credenciais encontradas são demonstrativas e o lockfile segue versionado. O remoto Git ainda não está configurado.
+- Auditoria oficial concluída em Windows, Lighthouse 13.6.0 e Chromium 159, no preview do build demo. Foram três rodadas por combinação. Medianas de Performance/Acessibilidade/Boas práticas/SEO: Home desktop 98/98/100/100, Home mobile 88/98/100/100, detalhe desktop 99/100/100/100, detalhe mobile 92/100/100/100.
+- LCP/CLS/TBT das mesmas combinações: 1,129 s / 0,00014 / 0 ms, 3,659 s / 0 / 142,5 ms, 0,827 s / 0,03795 / 0 ms e 3,237 s / 0 / 108 ms. A Home mobile ficou abaixo da meta 90. O Hero é o elemento LCP e a inicialização do MSW e do runtime React contribui para o tempo de execução. A divisão dos chunks e o preload do fundo mobile reduziram o maior chunk e o TBT, mas a mediana da Home mobile ficou em 88.
+- O maior chunk final mede 472,16 kB e o conjunto de JavaScript minificado mede 1.184,21 kB. Os relatórios oficiais HTML/JSON e as medianas estão em lighthouse-report/. O relatório Playwright final está em playwright-report/index.html.
+- Homologação local aberta. Permanecem para fechamento a meta de performance da Home mobile, a auditoria manual com tecnologia assistiva, as diferenças visuais registradas e a verificação no deploy público quando autorizada.
+
+## Etapa 7 — rodada final de performance, isolamento e acessibilidade
+
+- O LCP da Home mobile é o fundo do Hero. A última tentativa com importação paralela da aplicação e do MSW manteve Boas práticas em 100, mas elevou o LCP mediano para 4,287 s. A inicialização em sequência foi restaurada. Somente a assinatura de catálogo carrega o cliente Socket.IO sob demanda, após a montagem. Fixtures do catálogo são inicializadas quando a API começa a usá-las.
+- A imagem do fundo do Hero mobile ganhou uma derivada WebP sem perdas de 89.256 bytes, em lugar de 107.244 bytes na entrega inicial. A igualdade dos pixels RGBA foi verificada. As imagens secundárias do carrossel são carregadas após o início da renderização ou quando o usuário interage.
+- A auditoria anterior identificou hierarquia de títulos e nomes de links divergentes do texto visível. O catálogo ganhou título de seção e os links usam o conteúdo visível como nome. O formulário associa a mensagem de erro aos dois campos. O pedido anuncia pendência, recusa e confirmação em região de status.
+- A regressão de Socket.IO conclui um pedido, faz logout pelo diálogo, cria pedido com outra conta e injeta um envelope antigo na conexão atual. Verifica a entrega do envelope, a ausência de consulta disparada para o pedido antigo, o 404 na tentativa direta e o funcionamento do pedido atual. A injeção de teste contém apenas ID, versão e identificador de evento.
+- A conferência de acessibilidade usa a árvore acessível do Chromium, teclado, foco, diálogos e Lighthouse. Leituras manuais com tecnologia assistiva ficam fora da evidência desta rodada.
+- Nova auditoria em build demo com três medições por tela e perfil. Medianas de Performance/Acessibilidade/Boas práticas/SEO: Home desktop 98/100/100/100, Home mobile 92/100/100/100, detalhe desktop 99/100/100/100 e detalhe mobile 93/100/100/100. As três notas da Home mobile foram 93, 92 e 92. A meta de 90 foi atingida.
+- LCP/CLS/TBT das mesmas combinações: 1,155 s / 0,00014 / 0 ms, 3,268 s / 0 / 71 ms, 0,823 s / 0,03795 / 0 ms e 3,202 s / 0 / 62,72 ms. O LCP da Home mobile caiu de 3,659 s para 3,268 s e o TBT de 142,5 ms para 71 ms. Nenhuma mudança nas fontes foi necessária. O relatório de rede indica o uso inicial da variante latina da Roboto Mono.
+- A regressão final em Chromium desktop e mobile registrou 100 testes aprovados, 6 omissões previstas e nenhuma falha. As oito baselines originais passaram sem regeneração. Lint, typecheck, build demo e git diff --check passaram. O preview local segue disponível na porta 4175 para homologação.
+
+## Revisão final do checkout e recibo
+
+- O primeiro clique cria o pedido quando a API devolve a mesma cotação exibida inicialmente. Se a revisão mudar, o checkout explica a alteração e pede nova confirmação. A criação continua idempotente e sujeita à validação de revisão, titularidade, rede e estoque no mock.
+- O recibo usa a composição do frame desktop Confirmação de Pedido, adaptada ao mobile. Itens, quantidades, imagens, valores, provedor e rede vêm do snapshot do pedido. O mock retorna a data simulada de confirmação e recupera essa data dos registros anteriores. O CTA revela o identificador local da transação simulada.
+- Lint, typecheck, build demo e regressão completa passaram com 100 testes aprovados, seis omissões previstas e oito baselines preservadas. Após o ajuste final de espaçamento da faixa de transação, o build e o cenário de compra nominal passaram novamente nos dois projetos Chromium. Capturas da confirmação em 390, 414, 768 e 1440 px estão no relatório playwright-report/recibo/index.html.
+
+## Ajustes de experiência após homologação
+
+- Carteiras exibem saldo demonstrativo por rede. O mock preserva o saldo inicial por conta e identidade de endereço. Pedidos confirmados debitam o saldo por meio do snapshot persistido. A API valida provedor e saldo na criação, e revalida o saldo na efetivação da compra.
+- O checkout seleciona a carteira principal compatível e usa seu provedor cadastrado. Exibe cotação em moeda nativa e equivalente em ETH. O carrinho aceita vários tipos de rede e orienta a separar a compra quando necessário.
+- Transações e Meus NFTs consultam rotas REST privadas. A coleção soma quantidades por NFT e edição a partir dos pedidos confirmados. Criadores e Aprenda usam conteúdo estático e os assets locais.
+- A primeira rodada focada registrou 32 testes aprovados e duas omissões previstas. Ela comprovou débitos em ETH, POL e SOL, reenvio idempotente, histórico, coleção, saldo insuficiente e navegação institucional.
+- A regressão integral aprovou 106 testes e manteve seis omissões previstas. As baselines foram comparadas após a atualização esperada do pagamento. A API registrou pedidos confirmados em ETH, POL e SOL, respondeu 422 com INSUFFICIENT_FUNDS para saldo insuficiente e preservou 100 ETH após a recusa. Ana e Caio viram históricos e coleções separados.
+- As 12 medições Lighthouse da Home e do detalhe ficaram acima das metas. Medianas de Performance: Home desktop 98, mobile 92, detalhe desktop 99, mobile 92. Acessibilidade, Boas Práticas e SEO marcaram 100 nas quatro combinações.
+- Após ajustar o rótulo e o anúncio de desconexão, lint, typecheck, build demo, git diff --check e a rodada focada de checkout passaram. A rodada focada teve cinco aprovações e uma omissão prevista, com capturas atualizadas do pagamento. O preview segue local.
+
+## Preparação de publicação
+
+- README orientado à avaliação, roteiro de homologação atualizado e matriz de critérios, cobertura, omissões e publicação documentada em ENTREGA.md. O CHALLENGE.md foi preservado.
+- Em um clone Git local temporário com os arquivos candidatos sobrepostos, passaram npm ci, lint, typecheck e build demo no Node.js 26.13.1. O build Vite demo também passou no Node.js 24.22.3. Playwright contra o build demo aprovou 106 testes, com seis omissões previstas e oito baselines comparadas.
+- A configuração Vercel usa npm ci e mantém build demo e fallback SPA. MSW e Socket.IO passaram no preview em ambos os projetos Chromium. O frontend resolve o transporte pela origem. O checkout nominal, a reconexão e o isolamento de pedidos passaram.
+- O pacote de evidências fica em delivery-artifacts/, ignorado pelo Git, com relatório Playwright, Lighthouse e inventário de arquivos. A aprovação para commit, push e deploy e a homologação por HTTPS permanecem pendentes.

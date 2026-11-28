@@ -1,3 +1,4 @@
+import { NativePrice } from './native-price';
 import { FavoriteButton } from '@/features/account/favorite-button';
 import { Link } from '@tanstack/react-router';
 import { HomeHero } from './home-hero';
@@ -60,12 +61,7 @@ function CatalogSearchForm({
 export function NftCard({ item, index }: { item: NftSummary; index: number }) {
   return (
     <li className="nft-card">
-      <Link
-        to="/nfts/$id"
-        params={{ id: item.id }}
-        className="kurio-card-link"
-        aria-label={item.name}
-      >
+      <Link to="/nfts/$id" params={{ id: item.id }} className="kurio-card-link">
         <div className="nft-image">
           <div
             className="nft-art"
@@ -73,7 +69,7 @@ export function NftCard({ item, index }: { item: NftSummary; index: number }) {
           >
             <img
               src={item.image.url}
-              alt={item.image.alt}
+              alt=""
               width={item.image.width}
               height={item.image.height}
               loading={index < 2 ? 'eager' : 'lazy'}
@@ -84,6 +80,7 @@ export function NftCard({ item, index }: { item: NftSummary; index: number }) {
         <h3>{item.name}</h3>
         <p>
           <strong>{item.displayPriceEth} ETH</strong>
+          <NativePrice amount={item.displayPriceEth} network={item.network} />
           {item.previousPriceEth && <del>{item.previousPriceEth} ETH</del>}
         </p>
         {!item.available && (
@@ -140,8 +137,11 @@ export function CatalogHome({
           <section
             className="catalog-layout"
             id="catalogo"
-            aria-label="Catálogo de NFTs"
+            aria-labelledby="catalog-title"
           >
+            <h2 id="catalog-title" className="sr-only">
+              Catálogo de NFTs
+            </h2>
             <aside className="catalog-sidebar" aria-label="Filtros do catálogo">
               <CatalogFilters {...filters} />
               <div className="side-promotion">

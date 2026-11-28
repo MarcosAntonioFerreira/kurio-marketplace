@@ -1,4 +1,4 @@
-﻿# Plano de implementação
+# Plano de implementação
 
 Prazo informado de 24 horas. As faixas abaixo são estimativas e incluem verificações. Cada etapa exige aprovação explícita antes de começar. Ao encerrá-la, atualize PROGRESS.md, apresente o relatório de AGENTS.md e aguarde nova aprovação.
 
@@ -45,3 +45,12 @@ Estas verificações integram a etapa de carrinho, pagamento e confirmação, it
 - Conta/sessão e carrinho de visitante sustentam merge após login. Sessão e carteiras sustentam pagamento. Cotação e pedido idempotente sustentam confirmação. REST e Socket.IO precisam compartilhar estado e versões.
 - Playwright cobre descoberta/URL, detalhe/404, sessão/troca de usuário, favoritos/rollback, carrinho/cupom, compra/recibo, recusa/timeout/duplicidade, perfil/carteiras, alteração de preço/estoque via socket, eventos antigos/duplicados/reconexão, teclado/foco/validação e skeletons/falha/retry.
 - Auditoria depende do build otimizado e cenário padrão com assets reais da entrega. Publicação depende de acesso à hospedagem e repositório. Se prazo ou acesso ameaçar um aceite, registrar o impacto e solicitar decisão preservando o escopo oficial.
+
+## Etapa 7 — fechamento e homologação
+
+- [x] Cupons demonstrativos, limpeza de filtros e apresentação complementar de moeda por rede.
+- [x] Otimização das 15 imagens e carregamento sob demanda das rotas de conta e compra.
+- [x] Baselines iniciais de Home, detalhe, carrinho e pagamento no Chromium desktop e mobile.
+- [x] Executar regressão de compra, reconexão e isolamento de eventos entre sessões.
+- [x] Verificar as metas Lighthouse, a instalação limpa e as evidências automatizadas de acessibilidade. A conferência manual com tecnologia assistiva segue pendente.
+- [ ] Homologação manual, consolidação e publicação após autorizações específicas.

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { paymentCurrency } from './checkout';
 import { registerInput } from './account';
 
 const text = z.string().trim().min(1, 'Preencha este campo.').max(80);
@@ -67,7 +68,12 @@ export const walletInput = walletFields.refine(checkAddress, {
   message: 'Informe um endereço válido para a rede selecionada.',
 });
 export const walletResponse = walletFields
-  .extend({ id: z.string() })
+  .extend({
+    id: z.string(),
+    balance: z
+      .object({ currency: paymentCurrency, available: z.string() })
+      .optional(),
+  })
   .refine(checkAddress);
 export const walletsResponse = z.array(walletResponse);
 export type Profile = z.infer<typeof profileResponse>;

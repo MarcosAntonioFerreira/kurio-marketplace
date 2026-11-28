@@ -10,7 +10,16 @@ export const provider = z.enum([
   'WalletConnect',
   'MetaMask',
   'Coinbase Wallet',
+  'Phantom',
 ]);
+export const paymentCurrency = z.enum(['ETH', 'POL', 'SOL']);
+export const paymentAmounts = z.object({
+  currency: paymentCurrency,
+  subtotal: eth,
+  discount: eth,
+  fee: eth,
+  total: eth,
+});
 const line = cartItem.extend({
   name: z.string(),
   image: nftDetail.shape.image,
@@ -19,6 +28,7 @@ const line = cartItem.extend({
   price: eth,
   maximum: z.number().int().nonnegative(),
   version: z.number().int(),
+  collection: nftDetail.shape.collection.optional(),
 });
 export const cartQuote = z.object({
   lines: line.array(),
@@ -28,6 +38,16 @@ export const cartQuote = z.object({
   fee: eth,
   total: eth,
   revision: z.string(),
+  payment: paymentAmounts.optional(),
+  funding: z
+    .array(
+      z.object({
+        walletId: z.string(),
+        available: z.string(),
+        remaining: z.string(),
+      }),
+    )
+    .optional(),
 });
 export const orderInput = z.object({
   revision: z.string(),
@@ -42,7 +62,23 @@ export const purchaseOrder = z.object({
   walletId: z.string(),
   provider,
   transaction: z.string().nullable(),
+  confirmedAt: z.iso.datetime().optional(),
+  createdAt: z.iso.datetime().optional(),
 });
+export const collectionEntries = z.array(
+  line
+    .pick({
+      nftId: true,
+      editionId: true,
+      name: true,
+      image: true,
+      edition: true,
+      network: true,
+      collection: true,
+      quantity: true,
+    })
+    .extend({ quantity: z.number().int().positive() }),
+);
 export const orderUpdated = z.object({
   eventId: z.string(),
   orderId: z.uuid(),

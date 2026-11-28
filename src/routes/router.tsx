@@ -1,7 +1,5 @@
+import { lazy, Suspense } from 'react';
 import { CollectorPage } from '@/features/account/collector-page';
-import { ProfilePage } from '@/features/account/profile-page';
-import { WalletsPage } from '@/features/account/wallets-page';
-import { FavoritesPage } from '@/features/account/favorites-page';
 import {
   createRootRoute,
   createRoute,
@@ -15,13 +13,68 @@ import { normalizeCatalogSearch } from '@/contracts/catalog';
 import { CatalogDetailBridge } from '@/features/catalog/catalog-detail-bridge';
 import { AuthPage, authSearch } from '@/features/account/auth-page';
 import { CatalogHome } from '@/features/catalog/catalog-home';
-import { FoundationPage } from '@/features/foundation/foundation-page';
-import {
-  CartPage,
-  OrderPage,
-  PaymentPage,
-  ProtectedPurchase,
-} from '@/features/checkout/pages';
+
+const ProfilePage = lazy(() =>
+  import('@/features/account/profile-page').then((module) => ({
+    default: module.ProfilePage,
+  })),
+);
+
+const WalletsPage = lazy(() =>
+  import('@/features/account/wallets-page').then((module) => ({
+    default: module.WalletsPage,
+  })),
+);
+
+const FavoritesPage = lazy(() =>
+  import('@/features/account/favorites-page').then((module) => ({
+    default: module.FavoritesPage,
+  })),
+);
+
+const CartPage = lazy(() =>
+  import('@/features/checkout/pages').then((module) => ({
+    default: module.CartPage,
+  })),
+);
+
+const OrderPage = lazy(() =>
+  import('@/features/checkout/pages').then((module) => ({
+    default: module.OrderPage,
+  })),
+);
+
+const PaymentPage = lazy(() =>
+  import('@/features/checkout/pages').then((module) => ({
+    default: module.PaymentPage,
+  })),
+);
+
+const ProtectedPurchase = lazy(() =>
+  import('@/features/checkout/pages').then((module) => ({
+    default: module.ProtectedPurchase,
+  })),
+);
+
+const FoundationPage = lazy(() =>
+  import('@/features/foundation/foundation-page').then(
+    ({ FoundationPage }) => ({
+      default: FoundationPage,
+    }),
+  ),
+);
+
+const PurchasesPage = lazy(() =>
+  import('@/features/account/purchases-page').then((module) => ({
+    default: module.PurchasesPage,
+  })),
+);
+
+const InfoPage = lazy(() =>
+  import('@/features/catalog/info-page').then((module) => ({
+    default: module.InfoPage,
+  })),
+);
 
 const root = createRootRoute({
   component: AppLayout,
@@ -74,7 +127,9 @@ function AppLayout() {
           )}
         </div>
       )}
-      <Outlet />
+      <Suspense fallback={<p role="status">Carregando...</p>}>
+        <Outlet />
+      </Suspense>
     </>
   );
 }
@@ -166,6 +221,34 @@ function OrderRoute() {
   );
 }
 
+const collection = createRoute({
+  getParentRoute: () => root,
+  path: '/meus-nfts',
+  component: () => (
+    <CollectorPage section="collection">
+      {(owner) => <PurchasesPage owner={owner} mode="collection" />}
+    </CollectorPage>
+  ),
+});
+const transactions = createRoute({
+  getParentRoute: () => root,
+  path: '/transacoes',
+  component: () => (
+    <CollectorPage section="orders">
+      {(owner) => <PurchasesPage owner={owner} mode="orders" />}
+    </CollectorPage>
+  ),
+});
+const creators = createRoute({
+  getParentRoute: () => root,
+  path: '/criadores',
+  component: () => <InfoPage mode="creators" />,
+});
+const learn = createRoute({
+  getParentRoute: () => root,
+  path: '/aprenda',
+  component: () => <InfoPage mode="learn" />,
+});
 export const router = createRouter({
   routeTree: root.addChildren([
     index,
@@ -176,6 +259,10 @@ export const router = createRouter({
     profile,
     wallets,
     favorites,
+    collection,
+    transactions,
+    creators,
+    learn,
     cart,
     payment,
     order,

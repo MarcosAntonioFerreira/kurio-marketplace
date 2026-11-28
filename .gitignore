@@ -3,6 +3,8 @@ dist/
 playwright-report/
 test-results/
 lighthouse-report/
+delivery-artifacts/
+.vercel/
 .env
 .env.*
 !.env.example

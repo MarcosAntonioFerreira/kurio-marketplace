@@ -1,4 +1,4 @@
-﻿# Arquitetura proposta
+# Arquitetura proposta
 
 ## Organização e escolhas
 
@@ -74,7 +74,7 @@ Erros usam code e message. As operações privadas retornam 401 para sessão aus
 - Cada sessão simulada tem um identificador opaco novo e duração de 30 minutos. Sessão, cadastro e favoritos persistem em sessionStorage por aba. O mock mantém verificadores PBKDF2 com salt para cadastro/login e expõe apenas usuário público e metadados da sessão. O X-Kurio-Session vincula cada operação privada à sessão ativa no mock. Provedores externos e recuperação de senha estão fora desta integração.
 - As chaves privadas incluem usuário e sessão. Logout, expiração ou substituição cancelam leituras, abortam mutations privadas em andamento e limpam consultas e mutations privadas. Respostas antigas são descartadas no cliente e as operações atrasadas revalidam a sessão no mock. A assinatura Socket.IO permanece pública para o catálogo. A etapa 4 não cria subscriptions privadas.
 - Favoritos guardam IDs por usuário. A mutation otimista cancela leitura conflitante, guarda o estado anterior do item, impede uma segunda operação concorrente no mesmo NFT e aplica o resultado da API ou reverte somente aquele item. A Home e o detalhe consomem a mesma consulta privada.
-- O detalhe usa a edição escolhida para preço unitário e subtotal via Decimal.js. A quantidade efetiva fica entre zero e o menor valor de estoque e limite. Eventos nft.updated revalidam a seleção via REST sem trocar automaticamente a edição. Preços adicionais e limites por edição são fixtures simuladas; a avaliação agregada 4,8 (19) reproduz os números visíveis do frame. A galeria exibe apenas arquivos disponíveis. A compra fica desabilitada nesta etapa.
+- O detalhe usa a edição escolhida para preço unitário e subtotal via Decimal.js. A quantidade efetiva fica entre zero e o menor valor de estoque e limite. Eventos nft.updated revalidam a seleção via REST sem trocar automaticamente a edição. Preços adicionais e limites por edição são fixtures simuladas; a avaliação agregada 4,8 (19) reproduz os números visíveis do frame. A galeria exibe apenas arquivos disponíveis. A compra usa os controles de estoque descritos na seção de carrinho.
 - POST /api/mock/account aceita reset, expire, fail-add, fail-remove e delay-read. Os cenários atuam no mock e o reset de conta é independente do reset do catálogo.
 
 ### Continuidade durante a autenticação
@@ -94,7 +94,7 @@ A rota raiz agora mantém a mesma instância da página de origem durante login 
 
 - O identificador X-Kurio-Session continua exigido nas operações privadas. Consultas e mutations compartilham a limpeza por sessão existente. A camada simulada verifica a titularidade, e os callbacks só reconciliam o cache com a sessão que iniciou a operação.
 - Os dados da conta, verificadores PBKDF2, perfil, avatar, carteiras e favoritos agora ficam em localStorage por origem. A sessão permanece em sessionStorage com a duração existente. A migração copia o estado legado por aba somente quando ainda não há estado persistente e remove a chave antiga. O reset limpa ambas as versões dos dados e a sessão desta aba. A simulação continua limitada ao navegador e à mesma origem.
-- O contrato Wallet distingue principal e secundária. A validação EVM cobre prefixo 0x e 20 bytes hexadecimais. Solana exige Base58 de 32 bytes. A unicidade considera rede e endereço normalizado, preservando diferenciação de maiúsculas no Base58. O checkout poderá reutilizar o contrato sem depender da interface de cadastro. A indicação de carteira secundária igual à principal no frame não foi transformada em um segundo cadastro duplicado.
+- O contrato Wallet distingue principal e secundária. A validação EVM cobre prefixo 0x e 20 bytes hexadecimais. Solana exige Base58 de 32 bytes. A unicidade considera rede e endereço normalizado, preservando diferenciação de maiúsculas no Base58. O checkout reutiliza o contrato sem depender da interface de cadastro. A indicação de carteira secundária igual à principal no frame não foi transformada em um segundo cadastro duplicado.
 - O avatar aceita PNG, JPEG ou WebP de até 250 KB. O perfil e o controle da conta refletem o avatar confirmado pela API.
 - A página de favoritos lê a relação privada já existente e compõe o catálogo com consultas públicas por ID. O desfavoritamento otimista remove imediatamente o cartão e o rollback o restaura caso a API falhe. As rotas /perfil, /carteiras e /favoritos redirecionam para autenticação e preservam o destino de retorno.
 
@@ -104,3 +104,27 @@ A rota raiz agora mantém a mesma instância da página de origem durante login 
 - `POST /api/orders` recebe revisão, carteira e provedor, com `Idempotency-Key`. A mesma chave recupera a tentativa original e uma reutilização com conteúdo diferente retorna 409. `GET /api/orders/:id` exige a conta proprietária. Estados terminais preservam o snapshot da cotação. A UI guarda a tentativa na aba para retomar após falha de transporte ou autenticação.
 - `nft.updated` invalida a cotação do carrinho e do pagamento. `order.updated` envia ID de evento, pedido e versão pela conexão Socket.IO da sessão. O cliente consulta o REST ao receber uma versão nova, ao conectar ou reconectar e periodicamente enquanto pendente.
 - O checkout reutiliza as carteiras do perfil. As operações são locais e simuladas. Na Home de 414 px, a comparação com o frame confirmou a composição de duas colunas, Hero, abas, badge e dock. Permanecem diferenças nos indicadores do Hero, nos tamanhos dos botões de favorito e na arte de alguns itens da fixture do catálogo.
+
+## Etapa 7 — fechamento
+
+- Conversão monetária complementar e determinística na interface. Polygon usa 1.000 POL por ETH e Solana usa 12,5 SOL por ETH. Os valores têm indicação de simulação. Contratos, ordenação, filtros, taxas, subtotais, totais, cupom, revalidação e snapshot continuam em ETH. Nenhuma cotação externa participa do fluxo.
+- GENESIS20 e KURIO10 são calculados pelo mock com aritmética decimal. EXPIRED10 é recusado, com EXPIRADO preservado como alias dos cenários anteriores.
+- Perfil, carteiras, favoritos e telas de compra são carregados sob demanda. Os 15 novos NFTs usam derivadas WebP de 960 px. O script scripts/optimize-catalog-images.mjs reproduz a conversão a partir dos PNGs originais.
+- As baselines de Home, detalhe, carrinho e pagamento são separadas por projeto Chromium desktop e mobile e plataforma de execução. O script de Lighthouse mede três rodadas por tela e perfil e grava os relatórios e medianas.
+
+### Otimização e teste de reconciliação final
+
+O MSW termina de iniciar antes da montagem do React. O cliente Socket.IO da assinatura pública é importado depois da montagem, e o catálogo cria suas fixtures na primeira consulta. O fundo do Hero mobile usa WebP sem perdas com preload. O carrossel inicia pela imagem ativa e carrega as demais em seguida ou quando o usuário navega.
+
+O cenário de regressão usa um endpoint de mock para injetar na assinatura atual apenas o envelope de um pedido anterior. A publicação normal segue vinculada à conta e à sessão. A interface reconcilia apenas o pedido da rota atual e consulta o recibo pela API protegida.
+
+## Saldo demonstrativo e biblioteca do colecionador
+
+- O saldo inicial é armazenado na conta simulada por rede e endereço normalizado. O saldo disponível deriva dos pedidos confirmados e é revalidado na criação e na confirmação. A identidade da carteira e o valor em moeda nativa são congelados na tentativa. Pedidos recusados ou pendentes ficam fora do débito.
+- A cotação REST mantém strings em ETH e inclui uma projeção em moeda nativa para carrinhos de uma única rede. A consulta autenticada também devolve o saldo projetado por carteira compatível. O checkout valida o provedor armazenado na carteira, com normalização de Coinbase.
+- GET /api/orders e GET /api/collection exigem a sessão ativa. O histórico reutiliza os pedidos. A coleção soma os snapshots confirmados por NFT e edição. As consultas usam chaves privadas de conta e sessão.
+- Carrinhos com redes diferentes podem ser montados. A confirmação exige uma única rede. Criadores e Aprenda são rotas estáticas carregadas sob demanda, com assets locais.
+
+## Publicação da demonstração
+
+A Vercel instala o lockfile com npm ci e gera dist no modo demo. O Service Worker é servido pela origem do frontend. O Axios resolve /api nessa origem e o socket.io-client usa WebSocket interceptado pelo MSW por meio de @mswjs/socket.io-binding. O fallback SPA preserva o acesso direto às rotas. A simulação e a persistência ficam no navegador, por origem. A homologação pública deve confirmar o registro do worker, respostas REST e atualização e recuperação dos pedidos.

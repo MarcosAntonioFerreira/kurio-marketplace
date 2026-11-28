@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useId, useState, type FormEvent } from 'react';
 import Decimal from 'decimal.js';
 import {
   categories,
@@ -24,7 +24,9 @@ type Props = {
 };
 
 export function CatalogFilters({ search, facets, change, mobile }: Props) {
+  const priceErrorId = useId();
   const [error, setError] = useState('');
+  const [priceReset, setPriceReset] = useState(0);
   function applyPrice(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
@@ -72,7 +74,7 @@ export function CatalogFilters({ search, facets, change, mobile }: Props) {
       <form
         aria-label="Faixa de preço"
         onSubmit={applyPrice}
-        key={`${search.minPriceEth}:${search.maxPriceEth}`}
+        key={`${search.minPriceEth}:${search.maxPriceEth}:${priceReset}`}
       >
         <fieldset>
           <legend>Faixa de preço</legend>
@@ -85,6 +87,7 @@ export function CatalogFilters({ search, facets, change, mobile }: Props) {
               placeholder="0,02"
               defaultValue={search.minPriceEth}
               aria-invalid={!!error}
+              aria-describedby={error ? priceErrorId : undefined}
             />
             <span>–</span>
             <input
@@ -94,10 +97,15 @@ export function CatalogFilters({ search, facets, change, mobile }: Props) {
               placeholder="12,30"
               defaultValue={search.maxPriceEth}
               aria-invalid={!!error}
+              aria-describedby={error ? priceErrorId : undefined}
             />
             <span>ETH</span>
           </div>
-          {error && <p role="alert">{error}</p>}
+          {error && (
+            <p id={priceErrorId} role="alert">
+              {error}
+            </p>
+          )}
           <Button type="submit">Aplicar</Button>
         </fieldset>
       </form>
@@ -141,6 +149,23 @@ export function CatalogFilters({ search, facets, change, mobile }: Props) {
           ))}
         </select>
       </label>
+      <Button
+        type="button"
+        variant="outline"
+        onClick={() => {
+          setError('');
+          setPriceReset((reset) => reset + 1);
+          change({
+            category: undefined,
+            network: undefined,
+            collection: undefined,
+            minPriceEth: undefined,
+            maxPriceEth: undefined,
+          });
+        }}
+      >
+        Limpar filtros
+      </Button>
       {mobile && (
         <CatalogSort value={search.sort} change={(sort) => change({ sort })} />
       )}

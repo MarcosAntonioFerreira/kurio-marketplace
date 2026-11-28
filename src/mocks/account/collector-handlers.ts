@@ -1,3 +1,4 @@
+import { balance } from '../checkout/store';
 import { http, HttpResponse } from 'msw';
 import {
   passwordInput,
@@ -46,7 +47,10 @@ async function walletMutation(request: Request, id?: string) {
       'Já existe uma carteira com esta rede e endereço ou para esta posição.',
     );
   if (result.status === 204) return new HttpResponse(null, { status: 204 });
-  return HttpResponse.json(result.wallet, { status: result.status });
+  return HttpResponse.json(
+    { ...result.wallet, balance: balance(owner.user.id, result.wallet!) },
+    { status: result.status },
+  );
 }
 
 export const collectorHandlers = [
@@ -104,7 +108,12 @@ export const collectorHandlers = [
     if (consumePrivateFailure()) return temporary();
     const result = await getWallets(owner);
     return authorizedSession(request)?.id === owner.id
-      ? HttpResponse.json(result)
+      ? HttpResponse.json(
+          result.map((wallet) => ({
+            ...wallet,
+            balance: balance(owner.user.id, wallet),
+          })),
+        )
       : missing();
   }),
   http.post('/api/wallets', ({ request }) => walletMutation(request)),

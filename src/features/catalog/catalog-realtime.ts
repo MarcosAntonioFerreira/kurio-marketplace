@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useEffectEvent, useState } from 'react';
-import { io } from 'socket.io-client';
+import type { Socket } from 'socket.io-client';
 import { nftUpdated } from '@/contracts/catalog';
 import { catalogKeys } from './catalog-api';
 
@@ -9,11 +9,7 @@ export function useCatalogRealtime(onReconcile?: () => void) {
   const reconcileExtra = useEffectEvent(() => onReconcile?.());
   const [notice, setNotice] = useState('');
   useEffect(() => {
-    const socket = io({
-      transports: ['websocket'],
-      autoConnect: false,
-      reconnectionDelay: 500,
-    });
+    let socket: Socket | undefined;
     const versions = new Map<string, number>();
     const events = new Set<string>();
     let connected = false;
@@ -26,12 +22,12 @@ export function useCatalogRealtime(onReconcile?: () => void) {
         await queryClient.invalidateQueries({ queryKey: catalogKeys.all });
     }
 
-    socket.on('connect', () => {
-      socket.emit('catalog.subscribe');
+    function subscribe() {
+      socket?.emit('catalog.subscribe');
       if (connected) void reconcile();
       connected = true;
-    });
-    socket.on('nft.updated', (payload: unknown) => {
+    }
+    function update(payload: unknown) {
       const result = nftUpdated.safeParse(payload);
       if (!result.success) return;
       const { eventId, nftId, version } = result.data;
@@ -44,13 +40,23 @@ export function useCatalogRealtime(onReconcile?: () => void) {
       versions.set(nftId, version);
       setNotice(`Preço ou disponibilidade atualizados para #${nftId}.`);
       void reconcile();
+    }
+    void import('socket.io-client').then(({ io }) => {
+      if (!active) return;
+      socket = io({
+        transports: ['websocket'],
+        autoConnect: false,
+        reconnectionDelay: 500,
+      });
+      socket.on('connect', subscribe);
+      socket.on('nft.updated', update);
+      socket.connect();
     });
 
-    socket.connect();
     return () => {
       active = false;
-      socket.removeAllListeners();
-      socket.disconnect();
+      socket?.removeAllListeners();
+      socket?.disconnect();
     };
   }, [queryClient]);
 

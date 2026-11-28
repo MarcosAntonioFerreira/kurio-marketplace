@@ -92,8 +92,12 @@ export function CatalogHeader({
           >
             Mercado
           </a>
-          <span>Criadores</span>
-          <span>Aprenda</span>
+          <Link className="info-nav-link" to="/criadores">
+            Criadores
+          </Link>
+          <Link className="info-nav-link" to="/aprenda">
+            Aprenda
+          </Link>
         </nav>
         <div className="header-actions">
           {children}
@@ -136,7 +140,9 @@ export function MobileDock() {
       <div
         className="dock-account"
         data-current={
-          path === '/perfil' || path === '/carteiras' ? 'true' : undefined
+          ['/perfil', '/carteiras', '/meus-nfts', '/transacoes'].includes(path)
+            ? 'true'
+            : undefined
         }
       >
         <AccountControl compact />
@@ -332,7 +338,15 @@ export function HomeFooter() {
             <h2>{heading}</h2>
             <ul>
               {items.map((item) => (
-                <li key={item}>{item}</li>
+                <li key={item}>
+                  {item === 'Estúdio do criador' ? (
+                    <Link to="/criadores">{item}</Link>
+                  ) : item === 'Como comprar NFTs' ? (
+                    <Link to="/aprenda">{item}</Link>
+                  ) : (
+                    item
+                  )}
+                </li>
               ))}
             </ul>
           </section>

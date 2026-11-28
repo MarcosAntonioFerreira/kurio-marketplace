@@ -14,7 +14,7 @@ export function CollectorPage({
   section,
   children,
 }: {
-  section: 'profile' | 'wallets' | 'favorites';
+  section: 'profile' | 'wallets' | 'favorites' | 'collection' | 'orders';
   children: (owner: Session) => ReactNode;
 }) {
   const { data: owner, isError, refetch } = useSession();
@@ -23,6 +23,8 @@ export function CollectorPage({
     profile: '/perfil',
     wallets: '/carteiras',
     favorites: '/favoritos',
+    collection: '/meus-nfts',
+    orders: '/transacoes',
   }[section];
   const location = useRouterState({ select: (state) => state.location });
   useEffect(() => {
@@ -80,14 +82,22 @@ export function CollectorPage({
                 if (
                   to === '/perfil' ||
                   to === '/carteiras' ||
-                  to === '/favoritos'
+                  to === '/favoritos' ||
+                  to === '/meus-nfts' ||
+                  to === '/transacoes'
                 )
                   void router.navigate({ to });
               }}
             >
               <option value="/perfil">Dados do perfil</option>
               <option value="/carteiras">Carteiras</option>
+              <option value="/meus-nfts">Meus NFTs</option>
+              <option value="/transacoes">Transações</option>
+              <option disabled>Atividade (indisponível)</option>
               <option value="/favoritos">Lista de interesse</option>
+              <option disabled>Ofertas (indisponível)</option>
+              <option disabled>Arquivos baixados (indisponível)</option>
+              <option disabled>Suporte (indisponível)</option>
             </select>
           </label>
           <div className="collector-desktop-nav">
@@ -97,6 +107,12 @@ export function CollectorPage({
                 label: 'Carteiras',
                 icon: 'desktop/pin-location',
                 to: '/carteiras',
+              },
+              { label: 'Meus NFTs', icon: 'desktop/image', to: '/meus-nfts' },
+              {
+                label: 'Transações',
+                icon: 'desktop/activity',
+                to: '/transacoes',
               },
               { label: 'Atividade', icon: 'desktop/cart' },
               {
@@ -111,7 +127,14 @@ export function CollectorPage({
               to ? (
                 <Link
                   key={label}
-                  to={to as '/perfil' | '/carteiras' | '/favoritos'}
+                  to={
+                    to as
+                      | '/perfil'
+                      | '/carteiras'
+                      | '/favoritos'
+                      | '/meus-nfts'
+                      | '/transacoes'
+                  }
                   aria-current={path === to ? 'page' : undefined}
                 >
                   <Icon name={icon} width={17} />

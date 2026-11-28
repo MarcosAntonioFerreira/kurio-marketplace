@@ -356,3 +356,85 @@ test('setas respeitam os limites e sincronizam a página na URL', async ({
   );
   await expect(previous).toBeDisabled();
 });
+
+test('limpar filtros preserva busca, ordenacao e segmento', async ({
+  page,
+}) => {
+  await page.goto(
+    '/?q=Kong&category=arte-3d&network=polygon&minPriceEth=0.5&maxPriceEth=3&sort=price-desc&segment=all',
+  );
+  await expect(cards(page)).toHaveCount(1);
+  const drawer = page.getByRole('button', { name: 'Abrir filtros' });
+  if (await drawer.isVisible()) await drawer.click();
+  await page.getByRole('button', { name: 'Limpar filtros' }).click();
+  const apply = page.getByRole('button', { name: 'Ver resultados' });
+  if (await apply.isVisible()) await apply.click();
+  await expect(page).toHaveURL(
+    /q=Kong.*sort=price-desc|sort=price-desc.*q=Kong/,
+  );
+  expect(new URL(page.url()).searchParams.has('network')).toBe(false);
+  expect(new URL(page.url()).searchParams.has('minPriceEth')).toBe(false);
+  await page.reload();
+  await expect(cards(page)).toHaveCount(7);
+});
+
+test('baselines de Home e detalhe', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await expect(cards(page)).toHaveCount(9);
+  await expect(page).toHaveScreenshot('home.png', { animations: 'disabled' });
+  await page.goto('/nfts/042');
+  await expect(
+    page.getByRole('heading', { name: 'Emerald Ape #042' }),
+  ).toBeVisible();
+  await expect(page).toHaveScreenshot('detalhe.png', {
+    animations: 'disabled',
+  });
+});
+
+test('equivalencias de rede preservam o preco canonico em ETH', async ({
+  page,
+}) => {
+  await page.goto('/nfts/408');
+  await expect(
+    page.getByText('≈ 760 POL (simulado)', { exact: true }).first(),
+  ).toBeVisible();
+  await expect(page.getByLabel('Preço da edição')).toHaveText('0.76 ETH');
+  await page.goto('/nfts/414');
+  await expect(
+    page.getByText('≈ 3.875 SOL (simulado)', { exact: true }).first(),
+  ).toBeVisible();
+  await expect(page.getByLabel('Preço da edição')).toHaveText('0.31 ETH');
+  await page.getByRole('button', { name: 'Comprar NFT' }).click();
+  await expect(
+    page.getByText('≈ 3.875 SOL (simulado)', { exact: true }),
+  ).toBeVisible();
+  await expect(page.getByText('0.315 ETH', { exact: true })).toBeVisible();
+});
+
+test('formulario de faixa associa o erro aos dois campos e aceita teclado', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(cards(page)).toHaveCount(9);
+  const drawer = page.getByRole('button', { name: 'Abrir filtros' });
+  if (await drawer.isVisible()) await drawer.press('Enter');
+  const minimum = page.getByRole('textbox', { name: 'Preço mínimo em ETH' });
+  const maximum = page.getByRole('textbox', { name: 'Preço máximo em ETH' });
+  await minimum.fill('3');
+  await maximum.fill('1');
+  await maximum.press('Enter');
+  await expect(minimum).toHaveAccessibleDescription(
+    'Informe uma faixa válida em ETH.',
+  );
+  await expect(maximum).toHaveAccessibleDescription(
+    'Informe uma faixa válida em ETH.',
+  );
+  await page.getByRole('button', { name: 'Limpar filtros' }).press('Enter');
+  await expect(minimum).toHaveValue('');
+  await expect(maximum).toHaveValue('');
+  if (await drawer.isVisible()) {
+    await page.keyboard.press('Escape');
+    await expect(drawer).toBeFocused();
+  }
+});

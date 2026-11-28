@@ -105,6 +105,12 @@ function WalletSlot({
             {networks[wallet.network]} · {wallet.provider}
           </p>
           <p>{wallet.address}</p>
+          {wallet.balance && (
+            <p>
+              Saldo simulado: {wallet.balance.available}{' '}
+              {wallet.balance.currency}
+            </p>
+          )}
           <Button variant="outline" onClick={() => dialog.current?.showModal()}>
             Remover carteira
           </Button>

@@ -36,11 +36,17 @@ const reducedMotion = '(prefers-reduced-motion: reduce)';
 
 export function HomeHero({ paused = false }: { paused?: boolean }) {
   const [current, setCurrent] = useState(0);
+  const [loadSecondary, setLoadSecondary] = useState(false);
   const [playing, setPlaying] = useState(
     () => !window.matchMedia(reducedMotion).matches,
   );
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setLoadSecondary(true), 1500);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
     const preference = window.matchMedia(reducedMotion);
@@ -107,28 +113,31 @@ export function HomeHero({ paused = false }: { paused?: boolean }) {
         </Button>
       </div>
       <div className="hero-art">
-        {slides.map((slide, index) => (
-          <picture
-            className="hero-slide"
-            data-active={index === current}
-            key={slide.name}
-            aria-hidden={index !== current}
-          >
-            <source
-              media="(min-width: 900px)"
-              srcSet={`${assets}/banners/desktop/${slide.desktop}`}
-              width={slide.width}
-              height={slide.height}
-            />
-            <img
-              src={`${assets}/${slide.mobile}`}
-              alt={slide.name}
-              width={slide.mobileWidth}
-              height={slide.mobileHeight}
-              fetchPriority={index === 0 ? 'high' : 'low'}
-            />
-          </picture>
-        ))}
+        {slides.map(
+          (slide, index) =>
+            (loadSecondary || index === 0 || index === current) && (
+              <picture
+                className="hero-slide"
+                data-active={index === current}
+                key={slide.name}
+                aria-hidden={index !== current}
+              >
+                <source
+                  media="(min-width: 900px)"
+                  srcSet={`${assets}/banners/desktop/${slide.desktop}`}
+                  width={slide.width}
+                  height={slide.height}
+                />
+                <img
+                  src={`${assets}/${slide.mobile}`}
+                  alt={slide.name}
+                  width={slide.mobileWidth}
+                  height={slide.mobileHeight}
+                  fetchPriority={index === 0 ? 'high' : 'low'}
+                />
+              </picture>
+            ),
+        )}
         <div
           className="hero-decoration"
           data-active={current === 0}
@@ -148,7 +157,10 @@ export function HomeHero({ paused = false }: { paused?: boolean }) {
             key={name}
             aria-label={`Mostrar ${name}`}
             aria-current={index === current ? 'true' : undefined}
-            onClick={() => setCurrent(index)}
+            onClick={() => {
+              setLoadSecondary(true);
+              setCurrent(index);
+            }}
           />
         ))}
       </div>

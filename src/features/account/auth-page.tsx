@@ -23,7 +23,7 @@ export type AuthSearch = {
 export function authSearch(raw: Record<string, unknown>): AuthSearch {
   const next =
     typeof raw.next === 'string' &&
-    /^\/(?:[?#].*|(?:nfts\/\d{3}|perfil|carteiras|favoritos|carrinho|pagamento|pedidos\/[a-f\d-]{36})(?:[?#].*)?)?$/.test(
+    /^\/(?:[?#].*|(?:nfts\/\d{3}|perfil|carteiras|favoritos|meus-nfts|transacoes|carrinho|pagamento|pedidos\/[a-f\d-]{36})(?:[?#].*)?)?$/.test(
       raw.next,
     ) &&
     !raw.next.includes('\\')

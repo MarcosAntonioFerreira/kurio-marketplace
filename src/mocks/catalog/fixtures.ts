@@ -290,9 +290,9 @@ const characterSeed = () =>
         attributes,
         collection: 'kurio-studio',
         image: {
-          url: `/assets/nfts/nft-${slug}-${id}.png`,
-          width: 1254,
-          height: 1254,
+          url: `/assets/nfts/nft-${slug}-${id}.webp`,
+          width: 960,
+          height: 960,
           alt: name,
         },
         displayPriceEth: editions[0][1],

@@ -38,9 +38,10 @@ function load(): Nft[] {
       if (state.scenario === scenario) {
         const saved = nftDetail.array().parse(state.items);
         const byId = new Map(saved.map((item) => [item.id, item]));
-        return catalogSeed(scenario === 'partial').map(
-          (item) => byId.get(item.id) ?? item,
-        );
+        return catalogSeed(scenario === 'partial').map((item) => {
+          const snapshot = byId.get(item.id);
+          return snapshot ? { ...snapshot, image: item.image } : item;
+        });
       }
     }
   } catch {
@@ -49,7 +50,11 @@ function load(): Nft[] {
   return catalogSeed(scenario === 'partial');
 }
 
-let items = load();
+let items: Nft[] | undefined;
+
+function getItems() {
+  return (items ??= load());
+}
 
 export function resetCatalog() {
   items = catalogSeed(scenario === 'partial');
@@ -58,7 +63,7 @@ export function resetCatalog() {
 }
 
 export function getNft(id: string) {
-  return items.find((item) => item.id === id);
+  return getItems().find((item) => item.id === id);
 }
 
 export function updateNft(id: string, price: string, quantity: number) {
@@ -76,7 +81,7 @@ export function updateNft(id: string, price: string, quantity: number) {
     available: editions.some((item) => item.availableQuantity > 0),
     version: current.version + 1,
   });
-  items = items.map((item) => (item.id === id ? next : item));
+  items = getItems().map((item) => (item.id === id ? next : item));
   sessionStorage.setItem(key, JSON.stringify({ scenario, items }));
   return {
     nftId: next.id,
@@ -92,7 +97,8 @@ const normalize = (text: string) =>
     .toLowerCase();
 
 export function listNfts(params: CatalogSearch) {
-  const matches = items.filter((item) => {
+  const allItems = getItems();
+  const matches = allItems.filter((item) => {
     const price = new Decimal(item.displayPriceEth);
     return (
       (!params.q ||
@@ -126,7 +132,7 @@ export function listNfts(params: CatalogSearch) {
   });
   const start = (params.page - 1) * params.pageSize;
   const counts = (field: 'category' | 'network') =>
-    items.reduce<Record<string, number>>((totals, item) => {
+    allItems.reduce<Record<string, number>>((totals, item) => {
       totals[item[field]] = (totals[item[field]] ?? 0) + 1;
       return totals;
     }, {});

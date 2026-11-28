@@ -1,3 +1,4 @@
+import { NativePrice } from './native-price';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { isAxiosError } from 'axios';
@@ -141,6 +142,7 @@ function DetailContent({ nft }: { nft: Nft }) {
           </div>
           <div className="detail-image">
             <img
+              fetchPriority="high"
               src={image.url}
               alt={image.alt}
               width={image.width}
@@ -154,6 +156,12 @@ function DetailContent({ nft }: { nft: Nft }) {
             <strong className="detail-unit" aria-label="Preço da edição">
               {edition?.unitPriceEth ?? '—'} ETH
             </strong>
+            {edition && (
+              <NativePrice
+                amount={edition.unitPriceEth}
+                network={nft.network}
+              />
+            )}
             {rating ? (
               <span
                 className="detail-rating"
@@ -383,6 +391,10 @@ function RelatedNfts({ nft }: { nft: Nft }) {
                 </div>
                 <span>{item.name}</span>
                 <strong>{item.displayPriceEth} ETH</strong>
+                <NativePrice
+                  amount={item.displayPriceEth}
+                  network={item.network}
+                />
               </Link>
             </li>
           ))}
