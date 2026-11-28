@@ -51,12 +51,14 @@ test('pausa por interação, reinicia após navegação manual e permite control
   await page.clock.runFor(500);
   await expect(sage).toHaveAttribute('aria-current', 'true');
 
-  await page.getByRole('button', { name: 'Pausar carrossel' }).click();
+  await page.getByRole('button', { name: 'Pausar carrossel' }).press('Enter');
   await search.focus();
   await page.mouse.move(1, 1);
   await page.clock.runFor(6500);
   await expect(sage).toHaveAttribute('aria-current', 'true');
-  await page.getByRole('button', { name: 'Reproduzir carrossel' }).click();
+  await page
+    .getByRole('button', { name: 'Reproduzir carrossel' })
+    .press('Enter');
   await search.focus();
   await page.mouse.move(1, 1);
   await page.clock.runFor(6000);
@@ -80,7 +82,7 @@ test('movimento reduzido inicia com reprodução pausada', async ({ page }) => {
   ).toHaveAttribute('aria-current', 'true');
 });
 
-test('rodapé e editorial preservam conteúdo visual sem simular inscrições', async ({
+test('rodapé e editorial preservam a composição com newsletter local', async ({
   page,
 }) => {
   await page.goto('/');
@@ -88,7 +90,7 @@ test('rodapé e editorial preservam conteúdo visual sem simular inscrições', 
   await expect(footer.getByText('contato@email.com')).toBeVisible();
   await expect(footer.getByText('+55 11 4002 8922')).toBeVisible();
   await expect(footer.locator('.social-icons img')).toHaveCount(5);
-  await expect(footer.getByPlaceholder('digite seu e-mail...')).toBeDisabled();
+  await expect(footer.getByPlaceholder('digite seu e-mail...')).toBeEnabled();
   if (await page.getByRole('complementary').isVisible()) {
     await expect(
       page.getByRole('heading', { name: 'Diário da Cunhagem' }),

@@ -31,7 +31,7 @@ const slides = [
 
 const reducedMotion = '(prefers-reduced-motion: reduce)';
 
-export function HomeHero() {
+export function HomeHero({ paused = false }: { paused?: boolean }) {
   const [current, setCurrent] = useState(0);
   const [playing, setPlaying] = useState(
     () => !window.matchMedia(reducedMotion).matches,
@@ -47,13 +47,13 @@ export function HomeHero() {
   }, []);
 
   useEffect(() => {
-    if (!playing || hovered || focused) return;
+    if (!playing || hovered || focused || paused) return;
     const timer = window.setTimeout(
       () => setCurrent((index) => (index + 1) % slides.length),
       6000,
     );
     return () => window.clearTimeout(timer);
-  }, [current, playing, hovered, focused]);
+  }, [current, playing, hovered, focused, paused]);
 
   return (
     <section
@@ -68,6 +68,14 @@ export function HomeHero() {
           setFocused(false);
       }}
     >
+      <button
+        type="button"
+        className="hero-keyboard-play sr-only"
+        aria-label={playing ? 'Pausar carrossel' : 'Reproduzir carrossel'}
+        onClick={() => setPlaying(!playing)}
+      >
+        <span>{playing ? 'Pausar carrossel' : 'Reproduzir carrossel'}</span>
+      </button>
       <div className="hero-copy">
         <p className="hero-eyebrow">Bem-vindo à Kurio</p>
         <h1 id="hero-title">
@@ -140,14 +148,6 @@ export function HomeHero() {
             onClick={() => setCurrent(index)}
           />
         ))}
-        <button
-          type="button"
-          className="hero-play kurio-control"
-          aria-label={playing ? 'Pausar carrossel' : 'Reproduzir carrossel'}
-          onClick={() => setPlaying(!playing)}
-        >
-          <span aria-hidden="true">{playing ? 'Ⅱ' : '▶'}</span>
-        </button>
       </div>
     </section>
   );

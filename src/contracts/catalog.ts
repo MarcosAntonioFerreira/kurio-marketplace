@@ -66,6 +66,9 @@ function networkKeys() {
 export const nftDetail = nftSummary
   .extend({
     description: z.string(),
+    rating: z
+      .object({ score: z.number().min(0).max(5), count: positiveInt })
+      .optional(),
     gallery: z.array(image),
     defaultEditionId: z.string(),
     editions: z.array(edition).min(1),

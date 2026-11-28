@@ -1,6 +1,8 @@
+import { NotificationProvider } from '@/components/ui/notification';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { RouterProvider } from '@tanstack/react-router';
 import { createRoot } from 'react-dom/client';
+import { SessionLifecycle } from '@/features/account/session';
 import { router } from '@/routes/router';
 
 export function mount() {
@@ -12,7 +14,10 @@ export function mount() {
   });
   createRoot(element).render(
     <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
+      <SessionLifecycle />
+      <NotificationProvider>
+        <RouterProvider router={router} />
+      </NotificationProvider>
     </QueryClientProvider>,
   );
 }

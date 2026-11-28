@@ -38,3 +38,13 @@ Os presets de mock do catálogo são default, partial, slow, out-of-order, offli
 No ambiente com MSW ativo, POST /api/mock/catalog é um controle de teste. Aceita objetos com type igual a reset, disconnect, duplicate ou old. Para simular alteração, envie type update, id, price em string ETH e quantity inteira para a edição padrão. Após reset, recarregue a página para recriar o cache e a conexão do cliente. Os controles não fazem parte da interface pública.
 
 As capturas da Home são anexadas ao relatório Playwright e também ficam em test-results/.
+
+## Contas fictícias da etapa 4
+
+Use ana@example.test ou caio@example.test com a senha de demonstração KurioDemo2026!. A conta de Caio começa com Sage Nomad nos favoritos, e a de Ana começa vazia. A sessão e as alterações simuladas sobrevivem ao refresh na aba. Os dados de teste e o mecanismo de sessão servem à demonstração.
+
+Para testar falha de adição ou remoção, envie fail-add ou fail-remove ao controle POST /api/mock/account e tente alterar um favorito. O erro é consumido uma vez. expire encerra a sessão do simulador; a próxima operação privada recebe 401. delay-read retarda a próxima leitura de favoritos. reset limpa a sessão e restaura as fixtures de conta. Após reset manual, recarregue a página.
+
+## Newsletter demonstrativa
+
+O formulário do rodapé valida o endereço e exibe uma confirmação temporária. A inscrição é apenas demonstrativa no navegador, sem envio, persistência do e-mail ou integração com um serviço externo.

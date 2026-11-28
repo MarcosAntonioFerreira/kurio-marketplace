@@ -81,3 +81,29 @@ Ambiente, Figma e fundação. Aguarda aprovação explícita. Registrar ao fim d
 - Conferidos os textos e o alinhamento no frame desktop. Os dois botões Explorar usam o SVG original de seta à direita e o estilo de interação do Design System. A segunda descrição usa o trecho visível no frame, que termina em “que definem a”. Os banners permanecem fora da composição mobile conforme a referência local.
 - Lint, typecheck e build demo passaram. Playwright: 29 passaram e 1 execução omitida para evitar capturas duplicadas. O relatório inclui a captura dos banners desktop, a verificação da seta e do destino dos links e a conferência do recorte mobile. Build com aviso de chunk de 506,71 kB minificado.
 - Ajuste restrito aos banners, teste e registro de progresso. Etapa 4 aguarda autorização.
+
+## Etapa 4 — detalhe do NFT, autenticação e favoritos
+
+- Substituída a rota mínima pelo detalhe responsivo com galeria de assets disponíveis, preço por edição, quantidade limitada por estoque e limite de compra, atualização REST após nft.updated, recuperação de falha e NFTs relacionados. A ação de compra permanece desabilitada. A substituição automática do preço do catálogo continua pendente.
+- Implementados login e cadastro por API simulada, overlays desktop, telas mobile, validação de formulário e retorno ao contexto com retomada da intenção de favorito. A sessão tem duração de 30 minutos e persiste por aba. A simulação usa verificadores PBKDF2 e expõe apenas o usuário público e a sessão.
+- Favoritos privados sincronizados entre Home e detalhe, com operações REST, atualização otimista, rollback e isolamento por usuário e sessão. Logout, expiração e substituição cancelam operações e removem cache privado. Foram exercitados 401, cadastro duplicado, falhas de adição e remoção e leitura atrasada com troca de conta.
+- npm run lint, npm run typecheck, npm run build -- --mode demo e npm test -- --workers=2 passaram na rodada final. Playwright: 42 passaram e 2 execuções de captura foram omitidas para evitar repetição. Na primeira rodada, a preparação do cenário de resposta atrasada fazia a chamada antes do worker estar pronto e recebia 404. O teste agora espera a aplicação inicializar.
+- Doze capturas de detalhe, login e cadastro em 390, 414, 768 e 1440 px foram anexadas ao relatório playwright-report/index.html. A suíte verificou a largura do documento nesses viewports. O build mantém aviso de chunk de 525,67 kB minificado.
+- Aguardando aprovação da etapa e autorização para qualquer commit. Perfil, carteiras, carrinho e checkout continuam fora desta entrega.
+
+## Etapa 4 — revisão de UX
+
+- Removido o controle de pausa ao lado dos três indicadores. A ação continua acessível ao receber foco por teclado. Foram mantidos o avanço automático, as transições, a pausa por hover/foco e o movimento reduzido.
+- Newsletter demonstrativa valida preenchimento e formato, limpa o campo e anuncia a confirmação sem persistir o e-mail. O cadastro confirmado usa o mesmo componente e o primeiro nome da resposta da API. As notificações fecham manualmente ou após 4 s e ficam acima do dock mobile. Login comum e falha de cadastro não exibem boas-vindas.
+- O menu da conta abre por mouse, teclado ou toque. Meu perfil permanece indisponível. Sair abre uma confirmação com foco em Cancelar e devolve o foco ao controle de conta. O logout confirmado reutiliza a API e a limpeza de sessão já implementadas.
+- Causa raiz da mudança de NFTs: as rotas de login/cadastro desmontavam a Home e criavam um fundo separado com substituição de capas por authBackdrop. A remontagem reiniciava o Hero. A rota raiz agora mantém a mesma instância e consulta, sem substituições de imagem, preservando seleção, parâmetros, rolagem e slide. A pausa durante a autenticação atua apenas no avanço do Hero. Os contratos, as revalidações e o Socket.IO permanecem ativos.
+- Lint, typecheck, build demo, git diff --check e Playwright passaram. Suíte completa: 49 passaram, 3 execuções omitidas por duplicação de captura ou cenário exclusivo desktop. A regressão cobre newsletter, notificações, menu, logout, conservação da Home e favoritos após troca de sessão. Relatório em playwright-report/index.html. O Vite emitiu aviso de chunk de 529,79 kB.
+- Aguardando aprovação definitiva da etapa 4. Nenhum commit ou push.
+
+## Etapa 4 — revisão final do detalhe
+
+- Corrigidos o recorte da descrição e a ocultação da rede no mobile. As fixtures incluem avaliação e atributos somente para Emerald Ape. Ivory Baron e os demais registros exibem estados explícitos quando esses campos estão ausentes.
+- A galeria de Emerald replica os quatro espaços do frame com a mesma arte exportada. NFTs com uma única arte disponível mostram uma miniatura. A seleção é vertical no desktop e horizontal no mobile. Abas e área de compra ganharam espaçamento e divisórias. Compra permanece indisponível.
+- Mais desta coleção usava apenas cinco itens e ocultava os estados de erro ou vazio. Agora agrupa os resultados da API, exclui o NFT atual e exibe navegação e recuperação de erro. Os ícones sociais receberam feedback visual sem destinos externos.
+- Lint, typecheck, build demo e git diff --check passaram. Playwright: 51 passaram e 3 omitidos por duplicação ou cenário exclusivo desktop. Evidências no relatório, com capturas em 390, 414, 768 e 1440 px. Build com aviso de chunk de 531,26 kB minificado.
+- Aguardando aprovação definitiva da etapa 4. Nenhum commit ou push.

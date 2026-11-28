@@ -1,3 +1,4 @@
+import { FavoriteButton } from '@/features/account/favorite-button';
 import { Link } from '@tanstack/react-router';
 import { HomeHero } from './home-hero';
 import { useQuery } from '@tanstack/react-query';
@@ -9,6 +10,7 @@ import { catalogKeys, getCatalog } from './catalog-api';
 import { useCatalogRealtime } from './catalog-realtime';
 import {
   assets,
+  CatalogHeader,
   HomeEditorial,
   HomeFooter,
   Icon,
@@ -73,11 +75,6 @@ function NftCard({ item, index }: { item: NftSummary; index: number }) {
             loading={index < 2 ? 'eager' : 'lazy'}
           />
           {item.rare && <span className="nft-badge">Raro</span>}
-          {index === 0 && (
-            <span className="card-heart" aria-hidden="true">
-              <Icon name="heart-favorite" width={16} height={15} />
-            </span>
-          )}
         </div>
         <h3>{item.name}</h3>
         <p>
@@ -88,6 +85,7 @@ function NftCard({ item, index }: { item: NftSummary; index: number }) {
           <span className="nft-availability">Indisponível</span>
         )}
       </Link>
+      <FavoriteButton id={item.id} name={item.name} />
     </li>
   );
 }
@@ -95,9 +93,11 @@ function NftCard({ item, index }: { item: NftSummary; index: number }) {
 export function CatalogHome({
   search,
   onSearch,
+  authOpen,
 }: {
   search: CatalogSearch;
   onSearch: (value: CatalogSearch) => void;
+  authOpen?: boolean;
 }) {
   const drawer = useRef<HTMLDialogElement>(null);
   const notice = useCatalogRealtime();
@@ -116,36 +116,9 @@ export function CatalogHome({
       <a className="skip-link" href="#catalogo">
         Ir ao catálogo
       </a>
-      <header className="desktop-header">
-        <div className="container-kurio header-inner">
-          <a aria-label="Kurio, início" href="#topo">
-            <img
-              src={`${assets}/brand/kurio-logo.svg`}
-              alt="Kurio"
-              width="47"
-              height="11"
-            />
-          </a>
-          <nav aria-label="Navegação principal">
-            <a href="#topo" aria-current="page">
-              Início
-            </a>
-            <a href="#catalogo">Mercado</a>
-            <span>Criadores</span>
-            <span>Aprenda</span>
-          </nav>
-          <div className="header-actions">
-            <CatalogSearchForm query={search.q} submit={submit} />
-            <span aria-hidden="true">
-              <Icon name="desktop/cart" width={24} />
-            </span>
-            <span className="entry-label">
-              <Icon name="login-logout" width={15} />
-              Entrar
-            </span>
-          </div>
-        </div>
-      </header>
+      <CatalogHeader>
+        <CatalogSearchForm query={search.q} submit={submit} />
+      </CatalogHeader>
       <main>
         <div className="container-kurio">
           <div className="mobile-header">
@@ -158,7 +131,7 @@ export function CatalogHome({
               <Icon name="mobile/filter" width={17} />
             </Button>
           </div>
-          <HomeHero />
+          <HomeHero paused={authOpen} />
           <section
             className="catalog-layout"
             id="catalogo"

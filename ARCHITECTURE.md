@@ -54,3 +54,31 @@ SPA React + TypeScript com Vite como ferramenta de build proposta. TanStack Rout
 - A Query usa a busca normalizada na chave e propaga AbortSignal ao Axios. O mock captura a resposta antes do atraso para exercitar obsolescência. nft.updated só é enviado depois da alteração e persistência do store. Deduplicação por evento e versão, cancelamento de leituras ativas e invalidação REST evitam regressão. Reconexão reconcilia as consultas; a saída da rota remove listeners e encerra o socket. O binding usa namespace padrão, WebSocket e heartbeat implementado na simulação.
 - A rota /nfts/:id é uma apresentação técnica mínima para conferir a integração do card com a API. A interface completa de detalhe e os domínios privados aguardam aprovação.
 - A Home usa Roboto Mono local e as composições originais por breakpoint. A 768 px foi adotado o cabeçalho compacto e uma grade de três colunas. Dock, marcas e elementos editoriais de etapas futuras aparecem como conteúdo visual sem disparar ações simuladas.
+
+## Etapa 4 — contratos aprovados
+
+| Método e rota | Entrada | Sucesso |
+| --- | --- | --- |
+| POST /api/auth/login | email, password | 200 com sessão e usuário público |
+| POST /api/auth/register | name, email, password | 201 com sessão e usuário público |
+| GET /api/session | Sessão do simulador | 200 com sessão ou null |
+| DELETE /api/session | Identificador da sessão em X-Kurio-Session | 204 |
+| GET /api/favorites | X-Kurio-Session | 200 com ids de NFTs da sessão |
+| PUT / DELETE /api/favorites/:nftId | X-Kurio-Session, ID na rota | 200 com id e estado final do item |
+
+Erros usam code e message. As operações privadas retornam 401 para sessão ausente, inválida ou expirada. Cadastro duplicado retorna 409 e NFT ausente retorna 404. O identificador da sessão é opaco e a camada simulada determina o titular. A simulação usa armazenamento do navegador, sem garantias de autenticação de produção.
+
+### Sessão, favoritos e detalhe
+
+- Autenticação em /login e /cadastro. O fluxo usa as rotas, consulta e mutations sobre Axios e MSW, com React Hook Form e Zod nos formulários. A tela preserva a URL de origem e a intenção de favorito. A ação após login só é confirmada depois de aceita pela API.
+- Cada sessão simulada tem um identificador opaco novo e duração de 30 minutos. Sessão, cadastro e favoritos persistem em sessionStorage por aba. O mock mantém verificadores PBKDF2 com salt para cadastro/login e expõe apenas usuário público e metadados da sessão. O X-Kurio-Session vincula cada operação privada à sessão ativa no mock. Provedores externos e recuperação de senha estão fora desta integração.
+- As chaves privadas incluem usuário e sessão. Logout, expiração ou substituição cancelam leituras, abortam mutations privadas em andamento e limpam consultas e mutations privadas. Respostas antigas são descartadas no cliente e as operações atrasadas revalidam a sessão no mock. A assinatura Socket.IO permanece pública para o catálogo. A etapa 4 não cria subscriptions privadas.
+- Favoritos guardam IDs por usuário. A mutation otimista cancela leitura conflitante, guarda o estado anterior do item, impede uma segunda operação concorrente no mesmo NFT e aplica o resultado da API ou reverte somente aquele item. A Home e o detalhe consomem a mesma consulta privada.
+- O detalhe usa a edição escolhida para preço unitário e subtotal via Decimal.js. A quantidade efetiva fica entre zero e o menor valor de estoque e limite. Eventos nft.updated revalidam a seleção via REST sem trocar automaticamente a edição. Preços adicionais e limites por edição são fixtures simuladas; a avaliação agregada 4,8 (19) reproduz os números visíveis do frame. A galeria exibe apenas arquivos disponíveis. A compra fica desabilitada nesta etapa.
+- POST /api/mock/account aceita reset, expire, fail-add, fail-remove e delay-read. Os cenários atuam no mock e o reset de conta é independente do reset do catálogo.
+
+### Continuidade durante a autenticação
+
+O antigo layout das rotas de autenticação desmontava a Home e montava uma segunda instância com capas substituídas por authBackdrop. Essa troca explicava a mudança visual dos NFTs e a perda do slide atual, inclusive quando os parâmetros da consulta continuavam equivalentes.
+
+A rota raiz agora mantém a mesma instância da página de origem durante login e cadastro. O contexto mantém a chave de catálogo normalizada, URL e rolagem. O fundo fica inerte no desktop e invisível no mobile. O Hero pausa enquanto a autenticação está aberta. As revalidações e assinaturas públicas de Socket.IO permanecem ativas. A notificação de cadastro fica acima do roteador, sobrevivendo ao retorno à rota anterior. O menu da conta confirma logout antes de chamar a API e reaproveita a limpeza da sessão.

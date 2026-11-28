@@ -1,3 +1,6 @@
+import { NewsletterForm } from './newsletter-form';
+import type { ReactNode } from 'react';
+import { AccountControl } from '@/features/account/account-control';
 import { Button } from '@/components/ui/button';
 
 export const assets = '/assets';
@@ -21,6 +24,50 @@ export function Icon({
   );
 }
 
+export function CatalogHeader({
+  children,
+  detail = false,
+}: {
+  children: ReactNode;
+  detail?: boolean;
+}) {
+  const home = detail ? '/' : '';
+  return (
+    <header className="desktop-header">
+      <div className="container-kurio header-inner">
+        <a aria-label="Kurio, início" href={home + '#topo'}>
+          <img
+            src={`${assets}/brand/kurio-logo.svg`}
+            alt="Kurio"
+            width="47"
+            height="11"
+          />
+        </a>
+        <nav aria-label="Navegação principal">
+          <a href={home + '#topo'} aria-current={detail ? undefined : 'page'}>
+            Início
+          </a>
+          <a
+            href={home + '#catalogo'}
+            aria-current={detail ? 'page' : undefined}
+          >
+            Mercado
+          </a>
+          <span>Criadores</span>
+          <span>Aprenda</span>
+        </nav>
+        <div className="header-actions">
+          {children}
+          <span aria-hidden="true">
+            <Icon name="desktop/cart" width={24} />
+          </span>
+          <AccountControl />
+        </div>
+      </div>
+    </header>
+  );
+}
+
 export function MobileDock() {
   return (
     <nav className="mobile-dock" aria-label="Navegação móvel">
@@ -41,9 +88,7 @@ export function MobileDock() {
       <span className="dock-action" aria-hidden="true">
         <Icon name="mobile/cart-full" width={18} height={17} />
       </span>
-      <span className="dock-action" aria-hidden="true">
-        <Icon name="mobile/user-full" width={14} height={17} />
-      </span>
+      <AccountControl compact />
     </nav>
   );
 }
@@ -208,12 +253,7 @@ export function HomeFooter() {
         ))}
         <section className="footer-newsletter">
           <h2>Antecipe-se ao próximo lançamento</h2>
-          <div className="newsletter-preview" aria-hidden="true">
-            <input type="email" placeholder="digite seu e-mail..." disabled />
-            <button type="button" disabled>
-              Enviar
-            </button>
-          </div>
+          <NewsletterForm />
           <p>
             Receba lançamentos selecionados, histórias de criadores e novidades
             do mercado.

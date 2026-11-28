@@ -51,10 +51,12 @@ export function catalogSeed(partialPage: boolean): Nft[] {
     ).map((label, editionIndex) => ({
       id: `${row.id}-${editionIndex + 1}`,
       label,
-      unitPriceEth: row.price,
+      unitPriceEth: emerald
+        ? ['2.39', '1.59', row.price, '0.95'][editionIndex]
+        : row.price,
       availableQuantity:
         index === 16 || (emerald && editionIndex === 0) ? 0 : 8,
-      purchaseLimit: 3,
+      purchaseLimit: emerald ? [1, 2, 3, 3][editionIndex] : 3,
     }));
     return nftDetail.parse({
       id: row.id,
@@ -69,6 +71,7 @@ export function catalogSeed(partialPage: boolean): Nft[] {
         alt: row.name,
       },
       gallery: [],
+      rating: emerald ? { score: 4.8, count: 19 } : undefined,
       category: special
         ? index % 2
           ? 'musica'
