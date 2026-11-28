@@ -1,0 +1,7 @@
+dist/
+node_modules/
+playwright-report/
+test-results/
+lighthouse-report/
+public/mockServiceWorker.js
+package-lock.json

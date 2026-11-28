@@ -1,0 +1,7 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-primary: #262626;
+  --color-primary-foreground: #fff;
+  --color-ring: #404040;
+}

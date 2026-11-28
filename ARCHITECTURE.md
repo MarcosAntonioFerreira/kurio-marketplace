@@ -37,3 +37,11 @@ SPA React + TypeScript com Vite como ferramenta de build proposta. TanStack Rout
 - Implementar os frames disponíveis e adaptar estados adicionais no mesmo padrão. Validar 390, 768 e 1440 px. Reservar dimensões de imagens e skeletons, respeitar movimento reduzido, anunciar falhas/alterações e manter foco visível. Registrar substituições de assets, decisões de UX e desvios do Figma.
 - Playwright controla preparo de cenário, relógio, latência e eventos via camada de mocks, com isolamento por teste. Lighthouse mede o build otimizado com fontes, imagens e funcionalidades entregues.
 - Propor Vercel com fallback de rotas para index.html, preservando arquivo do worker e demais ativos. Publicar o build de demonstração com mocks ativos e verificar recarga, links diretos e Socket.IO na URL pública. Netlify e Cloudflare Pages também são aceitos pelo enunciado.
+
+## Fundação implementada
+
+- A rota temporária /fundacao é independente dos domínios futuros. GET /api/foundation/status devolve mensagem e parcela decimal. O cliente consulta com Axios por TanStack Query e valida a resposta com Zod. O formulário usa React Hook Form e Decimal.js.
+- O cliente abre o transporte WebSocket em /socket.io no namespace padrão, emite foundation.hello após conectar e recebe foundation.ready pelo handler MSW. A versão publicada do binding 0.2.0 usa toSocketIo. A prova cobre handshake e troca de eventos textuais em navegador. Heartbeat prolongado, reconexão e sincronização dos eventos de negócio ainda precisam ser validados nas etapas correspondentes.
+- MSW 2.15.0 satisfaz a faixa de pares do binding. TypeScript 6.0.3 satisfaz a faixa do typescript-eslint. A inicialização carrega o worker dinamicamente antes de importar a aplicação e o cliente Socket.IO. Os modos development e demo habilitam o MSW.
+- O Button veio do registro shadcn/ui e usa tokens neutros temporários. A identidade visual depende das referências e dos assets que o usuário fornecerá nas etapas de interface.
+- A configuração da Vercel seleciona o build demo e fallback SPA. A validação das regras no host público fica para a etapa de publicação.

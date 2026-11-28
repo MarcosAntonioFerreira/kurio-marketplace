@@ -1,0 +1,14 @@
+node_modules/
+dist/
+playwright-report/
+test-results/
+lighthouse-report/
+.env
+.env.*
+!.env.example
+!.env.development
+!.env.demo
+*.local
+*.log
+.DS_Store
+Thumbs.db
