@@ -7,8 +7,17 @@ export default defineConfig({
   reporter: [['list'], ['html', { open: 'never' }]],
   use: { baseURL, trace: 'retain-on-failure' },
   projects: [
-    { name: 'chromium-desktop', use: { ...devices['Desktop Chrome'] } },
+    {
+      name: 'chromium-desktop',
+      testIgnore: 'safari-layout.spec.ts',
+      use: { ...devices['Desktop Chrome'] },
+    },
     { name: 'chromium-mobile', use: { ...devices['Pixel 7'] } },
+    {
+      name: 'webkit-layout',
+      testMatch: 'safari-layout.spec.ts',
+      use: { ...devices['iPhone 15'] },
+    },
   ],
   webServer: {
     command:

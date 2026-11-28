@@ -15,6 +15,10 @@
   --color-accent-foreground: #f5f1eb;
 }
 @layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
   body {
     @apply bg-background font-mono text-foreground;
   }
@@ -311,6 +315,7 @@
 }
 .nft-image {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
   position: relative;
   aspect-ratio: 258 / 300;
@@ -659,6 +664,8 @@
 .filter-drawer {
   inset: 0 0 0 auto;
   margin: 0;
+  max-height: 100vh;
+  height: 100vh;
   max-height: 100dvh;
   height: 100dvh;
   width: min(390px, 100%);
@@ -670,7 +677,10 @@
   background: rgb(0 0 0 / 65%);
 }
 .drawer-content {
-  padding: 20px;
+  padding: max(20px, env(safe-area-inset-top, 0px))
+    max(20px, env(safe-area-inset-right, 0px))
+    max(20px, env(safe-area-inset-bottom, 0px))
+    max(20px, env(safe-area-inset-left, 0px));
 }
 .drawer-content header {
   display: flex;
@@ -691,7 +701,7 @@
   .mobile-header {
     display: flex;
     gap: 8px;
-    padding-top: 37px;
+    padding-top: max(37px, env(safe-area-inset-top, 0px));
     margin-bottom: 16px;
   }
   .mobile-header .catalog-search {
@@ -701,7 +711,8 @@
     border-radius: 12px;
   }
   .mobile-header .catalog-search input {
-    width: 100%;
+    flex: 1;
+    width: auto;
   }
   .mobile-header > button {
     height: 44px;
@@ -783,7 +794,8 @@
     font-size: clamp(11px, 3.3vw, 14px);
   }
   .catalog-segments {
-    gap: 5px;
+    gap: 4px 8px;
+    min-width: 0;
   }
   .nft-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -815,7 +827,7 @@
   }
   .mobile-dock {
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     align-items: start;
     justify-items: center;
     position: fixed;
@@ -824,8 +836,10 @@
     left: 50%;
     transform: translateX(-50%);
     width: min(100%, 640px);
-    height: calc(75px + env(safe-area-inset-bottom));
-    padding-bottom: env(safe-area-inset-bottom);
+    height: calc(75px + env(safe-area-inset-bottom, 0px));
+    padding-inline: env(safe-area-inset-left, 0px)
+      env(safe-area-inset-right, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
     isolation: isolate;
   }
   .mobile-dock::before {
@@ -1045,6 +1059,23 @@
   border-radius: 50%;
   background: var(--color-surface);
   padding: 0;
+}
+@media (max-width: 599px) {
+  .kurio-home .nft-card > .favorite-control {
+    top: 4px;
+    right: 3px;
+  }
+  .kurio-home .nft-card .favorite-button {
+    background: radial-gradient(
+      circle,
+      var(--color-surface) 14px,
+      transparent 14.5px
+    );
+  }
+  .kurio-home .nft-card .favorite-button img {
+    width: 15px;
+    height: auto;
+  }
 }
 
 .detail-page {
@@ -1481,11 +1512,16 @@
     inset: 0;
     margin: 0;
     width: 100%;
+    height: 100vh;
     height: 100dvh;
     max-width: none;
     max-height: none;
     background: var(--color-background);
     border: 0;
+  }
+  .auth-close {
+    top: max(8px, env(safe-area-inset-top, 0px));
+    right: max(8px, env(safe-area-inset-right, 0px));
   }
   .auth-panel {
     padding: clamp(75px, 16vh, 140px) 28px 30px;
@@ -2058,8 +2094,11 @@
 .nft-art {
   position: relative;
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
   max-height: 100%;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
   min-height: 0;
 }
@@ -2306,10 +2345,11 @@
     padding-inline: clamp(16px, 6.75vw, 28px);
   }
   .purchase-page:has(.payment-layout) {
-    min-height: 100svh;
+    min-height: 100vh;
+    min-height: 100dvh;
     display: flex;
     flex-direction: column;
-    padding-bottom: 32px;
+    padding-bottom: calc(32px + env(safe-area-inset-bottom, 0px));
   }
   .payment-layout,
   .payment-review {
@@ -2324,7 +2364,7 @@
   }
   .payment-review .purchase-cta {
     position: sticky;
-    bottom: 16px;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
     min-height: 60px;
   }
   .payment-review .purchase-total {
@@ -2597,4 +2637,17 @@
 .info-page .purchase-cta {
   width: min(100%, 320px);
   margin-top: 24px;
+}
+@media (max-width: 899px), (pointer: coarse) {
+  .mobile-header .catalog-search input,
+  .newsletter-preview input,
+  .auth-input input,
+  .price-fields input,
+  .catalog-filters select,
+  .catalog-sort select,
+  .collector-form :is(input, select),
+  .collector-mobile-nav select,
+  .cart-controls input {
+    font-size: 16px;
+  }
 }

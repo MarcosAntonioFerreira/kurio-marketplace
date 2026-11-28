@@ -22,7 +22,7 @@ Use Node.js 24.x para alinhar ao ambiente proposto para a Vercel e instale as ve
 
 ```sh
 npm ci
-npm exec -- playwright install chromium
+npm exec -- playwright install chromium webkit
 npm run dev
 ```
 
